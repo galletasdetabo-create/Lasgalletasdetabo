@@ -62,11 +62,21 @@ export async function quoteCart(items: CartItemInput[], couponCode: string, deli
       error = `Cantidad no válida (mínimo ${p.min_quantity}, máximo ${p.max_quantity}).`;
     else error = validateCustomization(p, it.customization);
     let unitPrice = v ? v.price : p.price;
-    const chosen = it.addons ?? [];
-    if (chosen.length) {
-      const known = new Map((p.addons ?? []).map((a) => [a.key, a]));
-      if (chosen.some((k) => !known.has(k))) error = error ?? "Un adicional ya no está disponible.";
-      else unitPrice += [...new Set(chosen)].reduce((t, k) => t + (known.get(k)?.price ?? 0), 0);
+    const chosen = [...new Set(it.addons ?? [])];
+    if (!error) {
+      const groups = (p.option_groups ?? []).filter((g) => g.active !== false);
+      const all = new Map(groups.flatMap((g) => g.options.filter((o) => o.active !== false).map((o) => [o.key, o] as const)));
+      if (chosen.some((k) => !all.has(k))) error = "Una opción elegida ya no está disponible.";
+      for (const g of groups) {
+        if (error) break;
+        const keys = new Set(g.options.map((o) => o.key));
+        const n = chosen.filter((k) => keys.has(k)).length;
+        const min = g.required ? Math.max(1, g.min || 1) : g.min || 0;
+        const max = g.type === "single" ? 1 : g.max > 0 ? g.max : Infinity;
+        if (n < min) error = `Elige ${min === 1 ? "una opción" : `al menos ${min} opciones`} en «${g.name}» (${p.name}).`;
+        else if (n > max) error = `Elige máximo ${max} en «${g.name}» (${p.name}).`;
+      }
+      if (!error) unitPrice += chosen.reduce((t, k) => t + (all.get(k)?.price ?? 0), 0);
     }
     const lineTotal = unitPrice * it.quantity;
     if (!error) subtotal += lineTotal;

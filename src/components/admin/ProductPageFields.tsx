@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon, PRODUCT_ICONS } from "@/components/ui/Icon";
 import { MediaPickerModal, useMediaList } from "./MediaPicker";
 import { Card, adminBtnOutline } from "./ui";
-import type { ProductAddon, ProductHighlight, ProductInclude } from "@/lib/types";
+import type { ProductHighlight, ProductInclude, ProductOptionGroup } from "@/lib/types";
 
 export interface PageDraft {
   badge_text: string;
@@ -12,9 +12,7 @@ export interface PageDraft {
   highlights: ProductHighlight[];
   includes_title: string;
   includes: ProductInclude[];
-  addons_title: string;
-  addons_hint: string;
-  addons: ProductAddon[];
+  option_groups: ProductOptionGroup[];
   info_text: string;
 }
 
@@ -28,12 +26,26 @@ function IconSelect({ value, onChange, label }: { value: string; onChange: (v: s
 
 const rowBtn = "flex h-9 w-9 items-center justify-center rounded-full hover:bg-cream disabled:opacity-30";
 const move = <T,>(a: T[], i: number, d: number) => { const b = [...a]; [b[i], b[i + d]] = [b[i + d], b[i]]; return b; };
+const rid = () => Math.random().toString(36).slice(2, 8);
+const upd = <T,>(a: T[], i: number, patch: Partial<T>) => a.map((x, j) => (j === i ? { ...x, ...patch } : x));
+
+function Thumb({ id, onPick }: { id: string | null | undefined; onPick: () => void }) {
+  const { items: media } = useMediaList();
+  const m = id ? media?.find((x) => x.id === id) : null;
+  return (
+    <button type="button" aria-label="Elegir imagen" onClick={onPick} className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blush text-ink-muted">
+      {m ? <Image src={m.url} alt="" fill sizes="56px" className="object-cover" /> : <Icon name="image" size={20} />}
+    </button>
+  );
+}
 
 /** Todo lo que se ve en la página pública del producto, editable por producto. */
 export function ProductPageFields({ value, onChange }: { value: PageDraft; onChange: (patch: Partial<PageDraft>) => void }) {
-  const { items: media } = useMediaList();
-  const [pickFor, setPickFor] = useState<number | null>(null);
+  // Selector de imagen compartido: qué elemento está eligiendo foto.
+  const [pick, setPick] = useState<{ kind: "include"; i: number } | { kind: "option"; g: number; o: number } | null>(null);
   const label = (t: string) => <span className="field-label">{t}</span>;
+  const groups = value.option_groups;
+  const setGroup = (g: number, patch: Partial<ProductOptionGroup>) => onChange({ option_groups: upd(groups, g, patch) });
 
   return (
     <>
@@ -50,8 +62,8 @@ export function ProductPageFields({ value, onChange }: { value: PageDraft; onCha
         <div className="space-y-2">
           {value.highlights.map((h, i) => (
             <div key={i} className="grid gap-2 sm:grid-cols-[170px_1fr_auto]">
-              <IconSelect label="Icono" value={h.icon} onChange={(v) => onChange({ highlights: value.highlights.map((x, j) => (j === i ? { ...x, icon: v } : x)) })} />
-              <input aria-label="Texto del destacado" className="field" maxLength={80} value={h.text} placeholder="Texto" onChange={(e) => onChange({ highlights: value.highlights.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} />
+              <IconSelect label="Icono" value={h.icon} onChange={(v) => onChange({ highlights: upd(value.highlights, i, { icon: v }) })} />
+              <input aria-label="Texto del destacado" className="field" maxLength={80} value={h.text} placeholder="Texto" onChange={(e) => onChange({ highlights: upd(value.highlights, i, { text: e.target.value }) })} />
               <div className="flex gap-1">
                 <button type="button" aria-label="Subir" className={rowBtn} disabled={i === 0} onClick={() => onChange({ highlights: move(value.highlights, i, -1) })}><Icon name="arrowUp" size={16} /></button>
                 <button type="button" aria-label="Bajar" className={rowBtn} disabled={i === value.highlights.length - 1} onClick={() => onChange({ highlights: move(value.highlights, i, 1) })}><Icon name="arrowDown" size={16} /></button>
@@ -62,41 +74,65 @@ export function ProductPageFields({ value, onChange }: { value: PageDraft; onCha
         </div>
       </Card>
 
-      <Card title="Adicionales con precio (toppings, extras)" actions={<button type="button" className={adminBtnOutline} disabled={value.addons.length >= 24} onClick={() => onChange({ addons: [...value.addons, { key: `a${Math.random().toString(36).slice(2, 8)}`, name: "", price: 0, image_id: null }] })}><Icon name="plus" size={15} /> Adicional</button>}>
-        <p className="mb-4 text-sm text-ink-muted">Opciones que el cliente puede marcar y que se suman al precio (el servidor recalcula el total). Déjalo vacío si el producto no tiene adicionales.</p>
-        <div className="mb-4 grid gap-4 sm:grid-cols-2">
-          <label>{label("Título del bloque")}<input className="field" value={value.addons_title} maxLength={60} onChange={(e) => onChange({ addons_title: e.target.value })} /></label>
-          <label>{label("Frase de apoyo")}<input className="field" value={value.addons_hint} maxLength={100} onChange={(e) => onChange({ addons_hint: e.target.value })} /></label>
-        </div>
-        <div className="space-y-2">
-          {value.addons.map((a, i) => {
-            const m = a.image_id ? media?.find((x) => x.id === a.image_id) : null;
-            return (
-              <div key={a.key} className="grid items-center gap-2 rounded-xl bg-[#fcfbfa] p-2 ring-1 ring-line sm:grid-cols-[64px_1fr_130px_auto]">
-                <button type="button" aria-label="Elegir imagen del adicional" onClick={() => setPickFor(i)} className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl bg-blush text-ink-muted">
-                  {m ? <Image src={m.url} alt="" fill sizes="56px" className="object-cover" /> : <Icon name="image" size={20} />}
-                </button>
-                <input aria-label="Nombre del adicional" className="field" maxLength={60} placeholder="Nombre (ej. Frutos rojos)" value={a.name} onChange={(e) => onChange({ addons: value.addons.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
-                <input aria-label="Precio adicional" type="number" min={0} className="field" placeholder="Precio" value={a.price} onChange={(e) => onChange({ addons: value.addons.map((x, j) => (j === i ? { ...x, price: Math.max(0, Math.round(Number(e.target.value) || 0)) } : x)) })} />
+      <Card title="Opciones y adicionales (toppings, sabores, presentaciones…)" actions={<button type="button" className={adminBtnOutline} disabled={groups.length >= 10} onClick={() => onChange({ option_groups: [...groups, { key: `g${rid()}`, name: "Nuevo grupo", description: "", type: "multiple", required: false, min: 0, max: 0, active: true, options: [] }] })}><Icon name="plus" size={15} /> Grupo</button>}>
+        <p className="mb-4 text-sm text-ink-muted">Cada grupo es un bloque de la ficha: por ejemplo «Agrega toppings» (selección múltiple, con precio) o «Sabor» (selección única, obligatorio). Cada opción puede tener imagen y precio adicional; el servidor valida mínimos, máximos y recalcula el total. Los textos libres (dedicatoria, dirección…) se crean en «Campos de personalización».</p>
+        <div className="space-y-5">
+          {groups.map((g, gi) => (
+            <div key={g.key} className="rounded-2xl bg-[#fcfbfa] p-3 ring-1 ring-line">
+              <div className="grid gap-2 sm:grid-cols-[1.3fr_150px_auto]">
+                <input aria-label="Nombre del grupo" className="field" maxLength={60} value={g.name} placeholder="Nombre del grupo" onChange={(e) => setGroup(gi, { name: e.target.value })} />
+                <select aria-label="Tipo de selección" className="field" value={g.type} onChange={(e) => setGroup(gi, { type: e.target.value as "single" | "multiple" })}>
+                  <option value="multiple">Selección múltiple</option>
+                  <option value="single">Selección única</option>
+                </select>
                 <div className="flex gap-1">
-                  <button type="button" aria-label="Subir" className={rowBtn} disabled={i === 0} onClick={() => onChange({ addons: move(value.addons, i, -1) })}><Icon name="arrowUp" size={16} /></button>
-                  <button type="button" aria-label="Bajar" className={rowBtn} disabled={i === value.addons.length - 1} onClick={() => onChange({ addons: move(value.addons, i, 1) })}><Icon name="arrowDown" size={16} /></button>
-                  <button type="button" aria-label="Quitar adicional" className={`${rowBtn} text-rose-700`} onClick={() => onChange({ addons: value.addons.filter((_, j) => j !== i) })}><Icon name="trash" size={16} /></button>
+                  <button type="button" aria-label="Subir grupo" className={rowBtn} disabled={gi === 0} onClick={() => onChange({ option_groups: move(groups, gi, -1) })}><Icon name="arrowUp" size={16} /></button>
+                  <button type="button" aria-label="Bajar grupo" className={rowBtn} disabled={gi === groups.length - 1} onClick={() => onChange({ option_groups: move(groups, gi, 1) })}><Icon name="arrowDown" size={16} /></button>
+                  <button type="button" aria-label="Eliminar grupo" className={`${rowBtn} text-rose-700`} onClick={() => onChange({ option_groups: groups.filter((_, j) => j !== gi) })}><Icon name="trash" size={16} /></button>
                 </div>
               </div>
-            );
-          })}
+              <input aria-label="Frase de apoyo del grupo" className="field mt-2" maxLength={120} value={g.description} placeholder="Frase de apoyo (opcional), ej. Personaliza y hazlo aún más especial" onChange={(e) => setGroup(gi, { description: e.target.value })} />
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <label className="flex items-center gap-2"><input type="checkbox" checked={g.required} onChange={(e) => setGroup(gi, { required: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Obligatorio</label>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={g.active} onChange={(e) => setGroup(gi, { active: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Visible</label>
+                {g.type === "multiple" ? (
+                  <>
+                    <label className="flex items-center gap-2">Mínimo <input type="number" min={0} max={20} className="field !min-h-9 !w-16" value={g.min} onChange={(e) => setGroup(gi, { min: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /></label>
+                    <label className="flex items-center gap-2">Máximo <input type="number" min={0} max={20} className="field !min-h-9 !w-16" value={g.max} onChange={(e) => setGroup(gi, { max: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /><span className="text-xs text-ink-muted">(0 = sin límite)</span></label>
+                  </>
+                ) : null}
+              </div>
+              <div className="mt-3 space-y-2">
+                {g.options.map((o, oi) => (
+                  <div key={o.key} className="grid items-center gap-2 sm:grid-cols-[64px_1fr_120px_auto_auto]">
+                    <Thumb id={o.image_id} onPick={() => setPick({ kind: "option", g: gi, o: oi })} />
+                    <input aria-label="Nombre de la opción" className="field" maxLength={60} placeholder="Nombre (ej. Frutos rojos)" value={o.name} onChange={(e) => setGroup(gi, { options: upd(g.options, oi, { name: e.target.value }) })} />
+                    <input aria-label="Precio adicional" type="number" min={0} className="field" placeholder="Precio +" value={o.price} onChange={(e) => setGroup(gi, { options: upd(g.options, oi, { price: Math.max(0, Math.round(Number(e.target.value) || 0)) }) })} />
+                    <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={o.active !== false} onChange={(e) => setGroup(gi, { options: upd(g.options, oi, { active: e.target.checked }) })} className="accent-[var(--brand-chocolate)]" /> Activa</label>
+                    <div className="flex gap-1">
+                      <button type="button" aria-label="Subir" className={rowBtn} disabled={oi === 0} onClick={() => setGroup(gi, { options: move(g.options, oi, -1) })}><Icon name="arrowUp" size={16} /></button>
+                      <button type="button" aria-label="Bajar" className={rowBtn} disabled={oi === g.options.length - 1} onClick={() => setGroup(gi, { options: move(g.options, oi, 1) })}><Icon name="arrowDown" size={16} /></button>
+                      <button type="button" aria-label="Quitar opción" className={`${rowBtn} text-rose-700`} onClick={() => setGroup(gi, { options: g.options.filter((_, j) => j !== oi) })}><Icon name="trash" size={16} /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className={`${adminBtnOutline} mt-3`} disabled={g.options.length >= 30} onClick={() => setGroup(gi, { options: [...g.options, { key: `o${rid()}`, name: "", price: 0, image_id: null, active: true }] })}><Icon name="plus" size={15} /> Opción</button>
+            </div>
+          ))}
         </div>
-        <MediaPickerModal open={pickFor !== null} folder="productos" onClose={() => setPickFor(null)} onSelect={(ids) => { if (pickFor !== null && ids[0]) onChange({ addons: value.addons.map((x, j) => (j === pickFor ? { ...x, image_id: ids[0] } : x)) }); setPickFor(null); }} />
       </Card>
 
-      <Card title="Bloque «Incluye» e información" actions={<button type="button" className={adminBtnOutline} disabled={value.includes.length >= 8} onClick={() => onChange({ includes: [...value.includes, { icon: "check", label: "" }] })}><Icon name="plus" size={15} /> Elemento</button>}>
+      <Card title="Bloque «Incluye» e información" actions={<button type="button" className={adminBtnOutline} disabled={value.includes.length >= 8} onClick={() => onChange({ includes: [...value.includes, { icon: "check", label: "", image_id: null, visible: true }] })}><Icon name="plus" size={15} /> Elemento</button>}>
         <label className="mb-4 block">{label("Título del bloque")}<input className="field" value={value.includes_title} maxLength={40} onChange={(e) => onChange({ includes_title: e.target.value })} /></label>
+        <p className="mb-3 text-sm text-ink-muted">Lo que cubre el precio base. Cada elemento puede llevar un icono o una imagen propia.</p>
         <div className="space-y-2">
           {value.includes.map((h, i) => (
-            <div key={i} className="grid gap-2 sm:grid-cols-[170px_1fr_auto]">
-              <IconSelect label="Icono" value={h.icon} onChange={(v) => onChange({ includes: value.includes.map((x, j) => (j === i ? { ...x, icon: v } : x)) })} />
-              <input aria-label="Texto" className="field" maxLength={40} value={h.label} placeholder="Ej. Frutas frescas" onChange={(e) => onChange({ includes: value.includes.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+            <div key={i} className="grid items-center gap-2 sm:grid-cols-[64px_150px_1fr_auto_auto]">
+              <Thumb id={h.image_id} onPick={() => setPick({ kind: "include", i })} />
+              <IconSelect label="Icono (si no hay imagen)" value={h.icon} onChange={(v) => onChange({ includes: upd(value.includes, i, { icon: v }) })} />
+              <input aria-label="Texto" className="field" maxLength={40} value={h.label} placeholder="Ej. Frutas frescas" onChange={(e) => onChange({ includes: upd(value.includes, i, { label: e.target.value }) })} />
+              <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={h.visible !== false} onChange={(e) => onChange({ includes: upd(value.includes, i, { visible: e.target.checked }) })} className="accent-[var(--brand-chocolate)]" /> Visible</label>
               <div className="flex gap-1">
                 <button type="button" aria-label="Subir" className={rowBtn} disabled={i === 0} onClick={() => onChange({ includes: move(value.includes, i, -1) })}><Icon name="arrowUp" size={16} /></button>
                 <button type="button" aria-label="Bajar" className={rowBtn} disabled={i === value.includes.length - 1} onClick={() => onChange({ includes: move(value.includes, i, 1) })}><Icon name="arrowDown" size={16} /></button>
@@ -107,6 +143,20 @@ export function ProductPageFields({ value, onChange }: { value: PageDraft; onCha
         </div>
         <label className="mt-5 block">{label("Texto de la pestaña «Información»")}<textarea className="field" rows={4} maxLength={2000} value={value.info_text} onChange={(e) => onChange({ info_text: e.target.value })} placeholder="Cuidados, entrega, alérgenos… Si lo dejas vacío se muestran disponibilidad, pedido mínimo y preparación." /></label>
       </Card>
+
+      <MediaPickerModal
+        open={pick !== null}
+        folder="productos"
+        onClose={() => setPick(null)}
+        onSelect={(ids) => {
+          const id = ids[0];
+          if (pick && id) {
+            if (pick.kind === "include") onChange({ includes: upd(value.includes, pick.i, { image_id: id }) });
+            else setGroup(pick.g, { options: upd(groups[pick.g].options, pick.o, { image_id: id }) });
+          }
+          setPick(null);
+        }}
+      />
     </>
   );
 }

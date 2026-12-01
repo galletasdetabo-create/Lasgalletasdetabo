@@ -78,8 +78,9 @@ export interface Variant {
 }
 
 export interface ProductHighlight { icon: string; text: string }
-export interface ProductInclude { icon: string; label: string }
-export interface ProductAddon { key: string; name: string; price: number; image_id: string | null; image?: ImageRef | null }
+export interface ProductInclude { icon: string; label: string; image_id?: string | null; visible?: boolean; image?: ImageRef | null }
+export interface ProductOption { key: string; name: string; price: number; image_id: string | null; active?: boolean; image?: ImageRef | null }
+export interface ProductOptionGroup { key: string; name: string; description: string; type: "single" | "multiple"; required: boolean; min: number; max: number; active: boolean; options: ProductOption[] }
 
 export interface Product {
   id: string;
@@ -109,9 +110,7 @@ export interface Product {
   highlights: ProductHighlight[];
   includes_title: string;
   includes: ProductInclude[];
-  addons_title: string;
-  addons_hint: string;
-  addons: ProductAddon[];
+  option_groups: ProductOptionGroup[];
   info_text: string;
   tags: string[];
   seo_title: string | null;

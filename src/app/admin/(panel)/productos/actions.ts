@@ -32,12 +32,29 @@ const Variant = z.object({
 
 const IconName = z.string().trim().min(1).max(20);
 const Highlight = z.object({ icon: IconName, text: z.string().trim().min(1, "Escribe el texto del destacado").max(80) });
-const Include = z.object({ icon: IconName, label: z.string().trim().min(1, "Escribe el texto de «Incluye»").max(40) });
-const Addon = z.object({
+const Include = z.object({
+  icon: IconName,
+  label: z.string().trim().min(1, "Escribe el texto de «Incluye»").max(40),
+  image_id: z.uuid().nullable().optional(),
+  visible: z.boolean().optional(),
+});
+const Option = z.object({
   key: z.string().regex(/^[a-z0-9_]{1,40}$/),
-  name: z.string().trim().min(1, "Cada adicional necesita nombre").max(60),
+  name: z.string().trim().min(1, "Cada opción necesita nombre").max(60),
   price: z.number().int().min(0).max(10_000_000),
   image_id: z.uuid().nullable(),
+  active: z.boolean().optional(),
+});
+const OptionGroup = z.object({
+  key: z.string().regex(/^[a-z0-9_]{1,40}$/),
+  name: z.string().trim().min(1, "Cada grupo necesita nombre").max(60),
+  description: z.string().trim().max(120),
+  type: z.enum(["single", "multiple"]),
+  required: z.boolean(),
+  min: z.number().int().min(0).max(30),
+  max: z.number().int().min(0).max(30),
+  active: z.boolean(),
+  options: z.array(Option).max(30),
 });
 
 const ProductSchema = z
@@ -70,9 +87,7 @@ const ProductSchema = z
     highlights: z.array(Highlight).max(4),
     includes_title: z.string().trim().max(40),
     includes: z.array(Include).max(8),
-    addons_title: z.string().trim().max(60),
-    addons_hint: z.string().trim().max(100),
-    addons: z.array(Addon).max(24),
+    option_groups: z.array(OptionGroup).max(10),
     info_text: z.string().trim().max(2000),
     tags: z.array(z.string().trim().min(1).max(40)).max(20),
     seo_title: z.string().trim().max(70).nullable(),
@@ -82,8 +97,12 @@ const ProductSchema = z
   })
   .superRefine((p, ctx) => {
     if (p.max_quantity < p.min_quantity) ctx.addIssue({ code: "custom", path: ["max_quantity"], message: "El máximo debe ser mayor o igual al mínimo" });
-    const addonKeys = p.addons.map((a) => a.key);
-    if (new Set(addonKeys).size !== addonKeys.length) ctx.addIssue({ code: "custom", path: ["addons"], message: "Hay adicionales repetidos" });
+    const optKeys = p.option_groups.flatMap((g) => g.options.map((o) => o.key));
+    if (new Set(optKeys).size !== optKeys.length) ctx.addIssue({ code: "custom", path: ["option_groups"], message: "Hay opciones repetidas" });
+    p.option_groups.forEach((g) => {
+      if (g.type === "multiple" && g.max > 0 && g.min > g.max) ctx.addIssue({ code: "custom", path: ["option_groups"], message: `En «${g.name}» el mínimo no puede superar el máximo` });
+      if (g.required && !g.options.some((o) => o.active !== false)) ctx.addIssue({ code: "custom", path: ["option_groups"], message: `«${g.name}» es obligatorio pero no tiene opciones activas` });
+    });
     const keys = p.customization_fields.map((f) => f.key);
     if (new Set(keys).size !== keys.length) ctx.addIssue({ code: "custom", path: ["customization_fields"], message: "Las claves de los campos deben ser únicas" });
     p.customization_fields.forEach((f, i) => {
@@ -110,7 +129,7 @@ export async function saveProductAction(input: unknown): Promise<SaveResult> {
 
   const full = { ...data, slug, seo_title: data.seo_title || null, seo_description: data.seo_description || null };
   // Compatibilidad: si la base aún no tiene las columnas de la página de producto, se guarda sin ellas.
-  const PAGE_COLS = ["badge_text", "badge_icon", "highlights", "includes_title", "includes", "addons_title", "addons_hint", "addons", "info_text"];
+  const PAGE_COLS = ["badge_text", "badge_icon", "highlights", "includes_title", "includes", "option_groups", "info_text"];
   const legacy = Object.fromEntries(Object.entries(full).filter(([k]) => !PAGE_COLS.includes(k)));
   const missingCols = (e: { message: string } | null) => !!e && /column|schema cache/i.test(e.message);
   let productId = id;

@@ -79,6 +79,16 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
   const suggested = useMemo(() => (minDate ? items.map((i) => i.neededBy).filter((d): d is string => !!d && d >= minDate).sort()[0] ?? "" : ""), [items, minDate]);
   const desiredDate = v.desired_date ?? suggested;
 
+  // Dirección y observaciones de entrega escritas en la ficha del producto: se sugieren aquí.
+  useEffect(() => {
+    const pick = (k: string) => items.map((i) => i.customization[k]).find(Boolean);
+    const address = pick("direccion_entrega");
+    const notes = pick("observaciones_entrega");
+    if (!address && !notes) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setV((x) => ({ ...x, ...(address && x.address === undefined ? { address } : {}), ...(notes && x.notes === undefined ? { notes } : {}) }));
+  }, [items]);
+
   useEffect(() => {
     if (method !== "mercadopago_pse" || banks || banksError) return;
     pseBanksAction().then((r) => (r.ok && r.banks.length ? setBanks(r.banks) : setBanksError(true)));

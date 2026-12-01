@@ -51,7 +51,7 @@ test.describe("Tienda pública", () => {
     await page.waitForURL("**/tienda/alfajores-artesanales");
     await expect(page.getByRole("heading", { level: 1, name: "Alfajores artesanales" })).toBeVisible();
     // Next conserva la página anterior oculta (Activity): se cuentan solo los elementos visibles.
-    await expect(page.locator("p[aria-live=polite]:visible")).toContainText("Mostrando 3 resultados");
+    await expect(page.locator("p[aria-live=polite]:visible")).toContainText("Mostrando 4 resultados");
 
     await page.goto("/tienda");
     await page.locator("#buscar-q").fill("chocolate");

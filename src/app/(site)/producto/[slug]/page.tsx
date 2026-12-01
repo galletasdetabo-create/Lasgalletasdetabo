@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -59,6 +60,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
   const { products } = await getCatalog();
   const related = products.filter((p) => p.id !== product.id && (p.category_id === product.category_id || p.kind === product.kind)).slice(0, 4);
   const { price, compare, from } = priceFrom(product);
+  const includes = (product.includes ?? []).filter((i) => i.visible !== false);
   const soldOut = product.stock_status === "agotado";
   const highlights = (product.highlights ?? []).length ? product.highlights : product.prep_time_text ? [{ icon: "clock", text: `Preparación ${product.prep_time_text}` }] : [];
 
@@ -76,41 +78,12 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
           </ol>
         </nav>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)] lg:gap-10">
-          <div className="min-w-0 space-y-8">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             <ProductGallery images={product.images ?? []} name={product.name} />
-            <ProductTabs
-              tabs={[
-                { id: "descripcion", label: "Descripción", content: <div className="plain-text"><RichText text={product.description} /></div> },
-                {
-                  id: "informacion",
-                  label: "Información",
-                  content: (product.info_text ?? "").trim() ? <div className="plain-text"><RichText text={product.info_text} /></div> : (
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-[16px]">
-                      <dt className="text-ink-muted">Disponibilidad</dt><dd>{STOCK_STATUS[product.stock_status]}</dd>
-                      <dt className="text-ink-muted">Pedido mínimo</dt><dd>{product.min_quantity} {product.quantity_label}</dd>
-                      {product.prep_time_text ? (<><dt className="text-ink-muted">Preparación</dt><dd>{product.prep_time_text}</dd></>) : null}
-                    </dl>
-                  ),
-                },
-              ]}
-            />
-            {(product.includes ?? []).length ? (
-              <section aria-labelledby="incluye">
-                <h2 id="incluye" className="!text-[20px] !font-extrabold">{product.includes_title || "Incluye"}</h2>
-                <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
-                  {product.includes.map((it, i) => (
-                    <li key={i} className="flex flex-col items-center gap-2 rounded-2xl border border-blush bg-white px-2 py-4 text-center shadow-[0_14px_30px_-24px_rgba(102,61,38,0.5)]">
-                      <Icon name={iconOr(it.icon)} size={30} className="text-gold" strokeWidth={1.5} />
-                      <span className="font-sans text-[14px] font-semibold leading-tight text-chocolate">{it.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             {(product.badge_text || product.category) ? (
               <p className="inline-flex items-center gap-2 rounded-2xl bg-blush px-4 py-2 font-sans text-[15px] font-bold text-gold-deep">
                 <Icon name={iconOr(product.badge_icon)} size={20} /> {product.badge_text || product.category?.name}
@@ -140,6 +113,38 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
             <ProductForm product={product} />
 
             {product.tags.length ? <p className="mt-5 text-[13.5px] text-ink-muted">Etiquetas: {product.tags.join(", ")}</p> : null}
+          </div>
+
+          <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
+            <ProductTabs
+              tabs={[
+                { id: "descripcion", label: "Descripción", content: <div className="plain-text"><RichText text={product.description} /></div> },
+                {
+                  id: "informacion",
+                  label: "Información",
+                  content: (product.info_text ?? "").trim() ? <div className="plain-text"><RichText text={product.info_text} /></div> : (
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-[16px]">
+                      <dt className="text-ink-muted">Disponibilidad</dt><dd>{STOCK_STATUS[product.stock_status]}</dd>
+                      <dt className="text-ink-muted">Pedido mínimo</dt><dd>{product.min_quantity} {product.quantity_label}</dd>
+                      {product.prep_time_text ? (<><dt className="text-ink-muted">Preparación</dt><dd>{product.prep_time_text}</dd></>) : null}
+                    </dl>
+                  ),
+                },
+              ]}
+            />
+            {includes.length ? (
+              <section aria-labelledby="incluye">
+                <h2 id="incluye" className="!text-[20px] !font-extrabold">{product.includes_title || "Incluye"}</h2>
+                <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
+                  {includes.map((it, i) => (
+                    <li key={i} className="flex flex-col items-center gap-2 rounded-2xl border border-blush bg-white px-2 py-4 text-center shadow-[0_14px_30px_-24px_rgba(102,61,38,0.5)]">
+                      {it.image ? <span className="relative block h-12 w-12"><Image src={it.image.url} alt="" fill sizes="56px" className="object-contain" /></span> : <Icon name={iconOr(it.icon)} size={30} className="text-gold" strokeWidth={1.5} />}
+                      <span className="font-sans text-[14px] font-semibold leading-tight text-chocolate">{it.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </div>
         </div>
 

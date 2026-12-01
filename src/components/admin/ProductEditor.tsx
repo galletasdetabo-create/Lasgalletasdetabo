@@ -60,10 +60,8 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
     badge_icon: product?.badge_icon ?? "gift",
     highlights: product?.highlights ?? [],
     includes_title: product?.includes_title ?? "Incluye",
-    includes: product?.includes ?? [],
-    addons_title: product?.addons_title ?? "Agrega adicionales",
-    addons_hint: product?.addons_hint ?? "Personaliza y hazlo aún más especial",
-    addons: (product?.addons ?? []).map((a) => ({ key: a.key, name: a.name, price: a.price, image_id: a.image_id ?? null })),
+    includes: (product?.includes ?? []).map((i) => ({ icon: i.icon, label: i.label, image_id: i.image_id ?? null, visible: i.visible })),
+    option_groups: (product?.option_groups ?? []).map((g) => ({ ...g, options: g.options.map((o) => ({ key: o.key, name: o.name, price: o.price, image_id: o.image_id ?? null, active: o.active })) })),
     info_text: product?.info_text ?? "",
   });
   const [images, setImages] = useState<string[]>(imageIds);

@@ -40,8 +40,9 @@ export function ProductForm({ product }: { product: Product }) {
     ? variants.find((v) => Object.entries(options).every(([k, val]) => v.options[k] === val)) ?? null
     : variants.find((v) => v.id === variantId) ?? null;
   const baseUnit = variant?.price ?? product.price;
-  const addons = product.addons ?? [];
-  const addonsTotal = addons.filter((a) => picked.includes(a.key)).reduce((t, a) => t + a.price, 0);
+  const optGroups = (product.option_groups ?? []).filter((g) => g.active !== false && g.options.some((o) => o.active !== false));
+  const chosenOptions = optGroups.flatMap((g) => g.options.filter((o) => picked.includes(o.key)));
+  const addonsTotal = chosenOptions.reduce((t, o) => t + o.price, 0);
   const unitPrice = baseUnit + addonsTotal;
   const compare = variant ? variant.compare_at_price : product.compare_at_price;
   const soldOut = product.stock_status === "agotado";
@@ -74,6 +75,11 @@ export function ProductForm({ product }: { product: Product }) {
 
   function validate(): boolean {
     const errs: Record<string, string> = {};
+    for (const g of optGroups) {
+      const n = g.options.filter((o) => picked.includes(o.key)).length;
+      const min = g.required ? Math.max(1, g.min || 1) : g.min || 0;
+      if (n < min) errs[`grupo_${g.key}`] = min === 1 ? "Elige una opción." : `Elige al menos ${min}.`;
+    }
     if (variants.length && !variant) errs.__variant = "Elige una opción disponible.";
     for (const f of fields) {
       if (f.type === "image") continue;
@@ -102,8 +108,11 @@ export function ProductForm({ product }: { product: Product }) {
       customization[f.key] = v;
       details.push({ key: f.key, label: f.label, value: v });
     }
-    const chosen = addons.filter((a) => picked.includes(a.key));
-    if (chosen.length) details.push({ key: "adicionales", label: "Adicionales", value: chosen.map((a) => a.name).join(", ") });
+    const chosen = chosenOptions;
+    for (const g of optGroups) {
+      const names = g.options.filter((o) => picked.includes(o.key)).map((o) => o.name);
+      if (names.length) details.push({ key: `grupo_${g.key}`, label: g.name, value: names.join(", ") });
+    }
     if (extra.trim()) {
       customization.adicional = extra.trim().slice(0, 600);
       details.push({ key: "adicional", label: "Adicional / cotizar aparte", value: extra.trim().slice(0, 600) });
@@ -135,6 +144,17 @@ export function ProductForm({ product }: { product: Product }) {
     window.setTimeout(() => setAdded(false), 2400);
   }
 
+  const toggle = (g: (typeof optGroups)[number], key: string) => {
+    setErrors((x) => ({ ...x, [`grupo_${g.key}`]: "" }));
+    setPicked((cur) => {
+      if (cur.includes(key)) return cur.filter((k) => k !== key);
+      const inGroup = g.options.map((o) => o.key);
+      if (g.type === "single") return [...cur.filter((k) => !inGroup.includes(k)), key];
+      const n = cur.filter((k) => inGroup.includes(k)).length;
+      if (g.max > 0 && n >= g.max) return cur;
+      return [...cur, key];
+    });
+  };
   const set = (k: string, v: string) => {
     setValues((x) => ({ ...x, [k]: v }));
     if (errors[k]) setErrors((x) => ({ ...x, [k]: "" }));
@@ -154,7 +174,7 @@ export function ProductForm({ product }: { product: Product }) {
                   {f.label} {f.required ? <span className="text-gold-deep" aria-hidden="true">*</span> : <span className="font-normal normal-case tracking-normal text-ink-muted">(opcional)</span>}
                 </label>
                 {f.type === "textarea" ? (
-                  <textarea {...common} rows={3} maxLength={f.maxLength} placeholder={f.placeholder} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} required={f.required} />
+                  <textarea {...common} rows={2} maxLength={f.maxLength} placeholder={f.placeholder} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} required={f.required} />
                 ) : f.type === "select" ? (
                   <select {...common} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} required={f.required}>
                     <option value="">Selecciona…</option>
@@ -186,7 +206,7 @@ export function ProductForm({ product }: { product: Product }) {
   };
 
   return (
-    <form ref={formRef} onSubmit={addToCart} noValidate className="mt-6 space-y-5">
+    <form ref={formRef} onSubmit={addToCart} noValidate className="mt-6 space-y-5 pb-20 sm:pb-0">
       {variants.length ? (
         useOptions ? (
           groups.map(([key, vals]) => (
@@ -235,36 +255,44 @@ export function ProductForm({ product }: { product: Product }) {
       {fields.length ? (
         <section className="rounded-[24px] border border-blush bg-white/80 p-4 sm:p-5" aria-label="Personaliza tu pedido">
           <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><Icon name="pencil" size={20} className="text-gold" /> Personaliza tu pedido</p>
-          <div className="mt-4 grid items-end gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid items-start gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             {fields.map((f) => <div key={f.key} className={f.type === "textarea" || f.type === "image" ? "sm:col-span-2 lg:col-span-3" : ""}>{renderField(f)}</div>)}
           </div>
         </section>
       ) : null}
 
-      {addons.length ? (
-        <section className="rounded-[24px] border border-blush bg-blush/35 p-4 sm:p-5" aria-label={product.addons_title}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gold text-gold"><Icon name="plus" size={15} strokeWidth={2.4} /></span> {product.addons_title}</p>
-            {product.addons_hint ? <span className="rounded-full bg-white/80 px-3 py-1 font-sans text-[12.5px] font-semibold text-gold-deep">{product.addons_hint}</span> : null}
-          </div>
-          <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-            {addons.map((a) => {
-              const on = picked.includes(a.key);
-              return (
-                <li key={a.key}>
-                  <button type="button" role="checkbox" aria-checked={on} onClick={() => setPicked((x) => (on ? x.filter((k) => k !== a.key) : [...x, a.key]))}
-                    className={`relative flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-colors ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"}`}>
-                    <span className="relative block h-12 w-full">{a.image ? <Image src={a.image.url} alt="" fill sizes="96px" className="object-contain" /> : <Icon name="sparkle" size={26} className="mx-auto mt-2 text-gold" />}</span>
-                    <span className={`absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded-md border-2 ${on ? "border-gold bg-gold text-white" : "border-blush bg-white"}`}>{on ? <Icon name="check" size={13} strokeWidth={3} /> : null}</span>
-                    <span className="font-sans text-[13px] font-semibold leading-tight text-chocolate">{a.name}</span>
-                    <span className="font-sans text-[14px] font-extrabold text-gold-deep">+ {formatCOP(a.price)}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
+      {optGroups.map((g) => {
+        const n = g.options.filter((o) => picked.includes(o.key)).length;
+        const hasImages = g.options.some((o) => o.image);
+        const err = errors[`grupo_${g.key}`];
+        return (
+          <section key={g.key} data-field={`grupo_${g.key}`} tabIndex={-1} className="rounded-[24px] border border-blush bg-blush/35 p-4 outline-none sm:p-5" aria-label={g.name}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gold text-gold"><Icon name="plus" size={15} strokeWidth={2.4} /></span> {g.name}{g.required ? <span className="text-gold-deep" aria-hidden="true">*</span> : null}</p>
+              {g.description ? <span className="rounded-full bg-white/80 px-3 py-1 font-sans text-[12.5px] font-semibold text-gold-deep">{g.description}</span> : null}
+            </div>
+            {g.type === "multiple" && g.max > 0 ? <p className="mt-1 text-[12.5px] text-ink-muted">Elige hasta {g.max} ({n}/{g.max})</p> : null}
+            <ul className={`mt-4 grid gap-2.5 ${hasImages ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`} role={g.type === "single" ? "radiogroup" : "group"} aria-label={g.name}>
+              {g.options.filter((o) => o.active !== false).map((o) => {
+                const on = picked.includes(o.key);
+                const full = g.type === "multiple" && g.max > 0 && n >= g.max && !on;
+                return (
+                  <li key={o.key}>
+                    <button type="button" role={g.type === "single" ? "radio" : "checkbox"} aria-checked={on} disabled={full} onClick={() => toggle(g, o.key)}
+                      className={`relative flex h-full w-full ${hasImages ? "flex-col items-center gap-1.5 p-2.5 text-center" : "items-center justify-between gap-3 px-4 py-3 text-left"} rounded-2xl border-2 transition-colors disabled:opacity-45 ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"}`}>
+                      {hasImages ? <span className="relative block h-14 w-full">{o.image ? <Image src={o.image.url} alt="" fill sizes="96px" className="object-contain" /> : <Icon name="sparkle" size={26} className="mx-auto mt-2 text-gold" />}</span> : null}
+                      <span className={`${hasImages ? "absolute left-2 top-2" : "order-first"} flex h-5 w-5 shrink-0 items-center justify-center ${g.type === "single" ? "rounded-full" : "rounded-md"} border-2 ${on ? "border-gold bg-gold text-white" : "border-blush bg-white"}`}>{on ? <Icon name="check" size={13} strokeWidth={3} /> : null}</span>
+                      <span className="flex-1 font-sans text-[13.5px] font-semibold leading-tight text-chocolate">{o.name}</span>
+                      {o.price > 0 ? <span className="font-sans text-[14px] font-extrabold text-gold-deep">+ {formatCOP(o.price)}</span> : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {err ? <p className="field-error" role="alert">{err}</p> : null}
+          </section>
+        );
+      })}
 
       <div>
         <label htmlFor="f-adicional" className="field-label">¿Quieres añadir algo que no está en la lista? <span className="font-normal text-ink-muted">(opcional)</span></label>
@@ -278,8 +306,15 @@ export function ProductForm({ product }: { product: Product }) {
             {compare && compare > baseUnit ? <span className="ml-2 text-sm font-normal text-ink-muted line-through">{formatCOP(compare * qty)}</span> : null}</p>
           <p className="text-[12.5px] text-ink-muted">{qty > 1 ? `${qty} ${product.quantity_label} · ` : ""}{formatCOP(baseUnit * qty)} base{addonsTotal ? ` + ${formatCOP(addonsTotal * qty)} adicionales` : ""}</p>
         </div>
-        <button type="submit" className="btn w-full sm:w-auto sm:min-w-[220px]" disabled={soldOut || uploading}>
+        <button type="submit" className="btn hidden w-full sm:inline-flex sm:w-auto sm:min-w-[220px]" disabled={soldOut || uploading}>
           <Icon name="bag" size={18} /> {soldOut ? "Agotado" : added ? "Agregado al carrito" : "Agregar al carrito"}
+        </button>
+      </div>
+      {/* Móvil: barra de compra fija con el total y el botón */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-blush bg-cream/95 px-4 py-3 backdrop-blur sm:hidden">
+        <p className="font-sans text-[13px] font-bold leading-tight text-chocolate">Total<br /><span className="text-[22px] font-extrabold text-gold-deep">{formatCOP(unitPrice * qty)}</span></p>
+        <button type="submit" className="btn flex-1" disabled={soldOut || uploading}>
+          <Icon name="bag" size={18} /> {soldOut ? "Agotado" : added ? "Agregado" : "Agregar al carrito"}
         </button>
       </div>
       <p className="sr-only" aria-live="polite">{added ? `${product.name} se agregó al carrito.` : ""}</p>

@@ -133,17 +133,49 @@ test.describe("Compra completa (transferencia)", () => {
   });
 });
 
-// Requiere los adicionales de prueba: node scripts/apply-product-page.mjs --demo-addons (antes de compilar).
-test.describe("Adicionales con precio", () => {
-  test("los adicionales se suman al precio y el servidor lo confirma en el carrito", async ({ page }) => {
-    await page.goto("/producto/detalle-dia-de-la-madre-con-rosas");
-    await page.getByLabel(/Tipo de ocasión/).selectOption({ index: 1 });
-    await page.getByLabel(/Fecha en que las necesitas/).fill(futureDate(12));
+// Requiere los productos de demostración: node scripts/apply-product-page.mjs (antes de compilar).
+test.describe("Opciones y adicionales con precio", () => {
+  test("los adicionales se suman al precio, el servidor lo confirma y el pedido los guarda", async ({ page }) => {
+    await page.goto("/producto/desayuno-sorpresa-especial");
+    await page.getByLabel(/Tipo de ocasión/).selectOption("Día de la Madre");
+    await page.getByLabel(/Fecha de entrega/).fill(futureDate(12));
+    await page.getByLabel(/Dirección de entrega/).fill("Cra 45 #10-25, apto 302");
     await page.getByRole("checkbox", { name: /Frutos rojos/ }).click();
-    await expect(page.getByText("$ 103.000").first()).toBeVisible();
-    await page.getByRole("button", { name: "Agregar al carrito" }).click();
+    await expect(page.getByText("$ 103.000", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Agregar al carrito" }).first().click();
     await page.goto("/carrito");
     await expect(page.getByText("$ 103.000").first()).toBeVisible();
     await expect(page.getByText(/Frutos rojos/).first()).toBeVisible();
+    await page.getByRole("link", { name: /Hacer mi pedido/ }).click();
+    await page.waitForURL("**/checkout");
+    await expect(page.getByLabel("Dirección de entrega")).toHaveValue("Cra 45 #10-25, apto 302"); // viene de la ficha
+    const email = `opciones.${Date.now()}@example.com`;
+    await page.getByLabel(/Nombre de quien env.a/).fill("Ana Pérez");
+    await page.getByLabel("Teléfono de contacto / WhatsApp").fill("300 123 4567");
+    await page.getByLabel("Correo electrónico").fill(email);
+    await page.getByLabel("Nombre de la persona a sorprender").fill("Laura Gómez");
+    await page.getByLabel("Teléfono de entrega").fill("3201234567");
+    await page.getByRole("radio", { name: /Domicilio/ }).check();
+    await page.getByLabel("Ciudad").fill("Cali");
+    await page.getByLabel("Barrio").fill("Granada");
+    await page.getByLabel("Horario de entrega (jornada)").selectOption({ index: 1 });
+    await page.getByRole("radio", { name: /Transferencia o pago coordinado/ }).check();
+    await page.getByRole("checkbox", { name: /Acepto las pol.ticas/i }).check();
+    await page.getByRole("button", { name: "Confirmar pedido" }).click();
+    await page.waitForURL(/\/pedido\/[0-9a-f-]{36}/);
+    const { data: order } = await db().from("orders").select("*, items:order_items(*)").eq("customer_email", email).single();
+    expect(order.items[0].unit_price).toBe(103000);
+    expect(order.items[0].customization.adicionales).toContain("Frutos rojos");
+    expect(order.subtotal).toBe(103000);
+  });
+
+  test("un grupo obligatorio exige elegir y respeta el máximo", async ({ page }) => {
+    await page.goto("/producto/galletas-especiales-con-crema-y-frutas");
+    await page.getByLabel(/Fecha en que las necesitas/).fill(futureDate(12));
+    await page.getByRole("button", { name: "Agregar al carrito" }).first().click();
+    await expect(page.getByText("Elige una opción.")).toBeVisible();
+    await page.getByRole("checkbox", { name: "Fresa" }).click();
+    await page.getByRole("checkbox", { name: "Kiwi" }).click();
+    await expect(page.getByRole("checkbox", { name: /Frutos rojos$/ }).first()).toBeDisabled(); // máximo 2
   });
 });
