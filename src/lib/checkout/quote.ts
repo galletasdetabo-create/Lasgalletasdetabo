@@ -61,7 +61,13 @@ export async function quoteCart(items: CartItemInput[], couponCode: string, deli
     else if (it.quantity < p.min_quantity || it.quantity > p.max_quantity || (it.quantity - p.min_quantity) % p.quantity_step !== 0)
       error = `Cantidad no válida (mínimo ${p.min_quantity}, máximo ${p.max_quantity}).`;
     else error = validateCustomization(p, it.customization);
-    const unitPrice = v ? v.price : p.price;
+    let unitPrice = v ? v.price : p.price;
+    const chosen = it.addons ?? [];
+    if (chosen.length) {
+      const known = new Map((p.addons ?? []).map((a) => [a.key, a]));
+      if (chosen.some((k) => !known.has(k))) error = error ?? "Un adicional ya no está disponible.";
+      else unitPrice += [...new Set(chosen)].reduce((t, k) => t + (known.get(k)?.price ?? 0), 0);
+    }
     const lineTotal = unitPrice * it.quantity;
     if (!error) subtotal += lineTotal;
     minDate = Math.max(minDate, p.prep_days_min);

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { deleteProductAction, duplicateProductAction, saveProductAction } from "@/app/admin/(panel)/productos/actions";
 import { MediaPickerModal, useMediaList } from "./MediaPicker";
+import { ProductPageFields, type PageDraft } from "./ProductPageFields";
 import { Card, adminBtn, adminBtnDanger, adminBtnOutline } from "./ui";
 import { slugify } from "@/lib/format";
 import type { CustomizationField, CustomFieldType, Product, Variant } from "@/lib/types";
@@ -54,6 +55,17 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
   });
   const [fields, setFields] = useState<CustomizationField[]>(product?.customization_fields ?? []);
   const [variants, setVariants] = useState<VariantDraft[]>((product?.variants ?? []).map((v) => ({ ...v, optionsText: optionsToText(v.options) })));
+  const [page, setPage] = useState<PageDraft>({
+    badge_text: product?.badge_text ?? "",
+    badge_icon: product?.badge_icon ?? "gift",
+    highlights: product?.highlights ?? [],
+    includes_title: product?.includes_title ?? "Incluye",
+    includes: product?.includes ?? [],
+    addons_title: product?.addons_title ?? "Agrega adicionales",
+    addons_hint: product?.addons_hint ?? "Personaliza y hazlo aún más especial",
+    addons: (product?.addons ?? []).map((a) => ({ key: a.key, name: a.name, price: a.price, image_id: a.image_id ?? null })),
+    info_text: product?.info_text ?? "",
+  });
   const [images, setImages] = useState<string[]>(imageIds);
   const [picker, setPicker] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -74,6 +86,7 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
         seo_title: p.seo_title || null,
         seo_description: p.seo_description || null,
         customization_fields: fields.map((f) => ({ ...f, options: f.type === "select" ? (f.options ?? []).filter(Boolean) : undefined, maxLength: f.maxLength || undefined })),
+        ...page,
         images,
         variants: variants.map((v) => ({ id: v.id, name: v.name, options: textToOptions(v.optionsText), price: v.price, compare_at_price: v.compare_at_price || null, sku: v.sku || null, is_active: v.is_active, stock_quantity: v.stock_quantity })),
       });
@@ -172,6 +185,8 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
             })}
           </div>
         </Card>
+
+        <ProductPageFields value={page} onChange={(patch) => setPage((x) => ({ ...x, ...patch }))} />
 
         <Card title="SEO">
           <div className="grid gap-4">

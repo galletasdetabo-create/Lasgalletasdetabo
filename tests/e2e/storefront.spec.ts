@@ -68,14 +68,13 @@ test.describe("Tienda pública", () => {
   test("ficha de producto: variantes, personalización y productos relacionados", async ({ page }) => {
     await page.goto("/producto/galletas-personalizadas-a-tu-gusto");
     await expect(page.getByRole("heading", { level: 1, name: "Galletas personalizadas a tu gusto" })).toBeVisible();
-    await expect(page.getByText("Preparación:").first()).toBeVisible();
-    await page.getByText("Más detalles").click();
+    await expect(page.getByText(/Preparación Entre/).first()).toBeVisible();
     for (const label of ["Tipo de ocasión", "Diseño solicitado", "Texto que debe llevar la galleta", "Colores preferidos", "Fecha en que las necesitas", "Imagen de referencia", "Observaciones"]) {
       await expect(page.getByText(label, { exact: false }).first()).toBeVisible();
     }
     // Precio por tamaño
     await page.getByRole("button", { name: "Grande · 10 cm" }).click();
-    await expect(page.getByText("$ 48.000")).toBeVisible(); // 6 × 8.000
+    await expect(page.getByText("$ 48.000", { exact: true }).first()).toBeVisible(); // 6 × 8.000
     // Validación de campos obligatorios
     await page.getByRole("button", { name: "Agregar al carrito" }).click();
     await expect(page.getByText("Este campo es obligatorio.").first()).toBeVisible();

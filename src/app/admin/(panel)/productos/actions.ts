@@ -30,6 +30,16 @@ const Variant = z.object({
   stock_quantity: z.number().int().min(0).nullable(),
 });
 
+const IconName = z.string().trim().min(1).max(20);
+const Highlight = z.object({ icon: IconName, text: z.string().trim().min(1, "Escribe el texto del destacado").max(80) });
+const Include = z.object({ icon: IconName, label: z.string().trim().min(1, "Escribe el texto de «Incluye»").max(40) });
+const Addon = z.object({
+  key: z.string().regex(/^[a-z0-9_]{1,40}$/),
+  name: z.string().trim().min(1, "Cada adicional necesita nombre").max(60),
+  price: z.number().int().min(0).max(10_000_000),
+  image_id: z.uuid().nullable(),
+});
+
 const ProductSchema = z
   .object({
     id: z.uuid().optional(),
@@ -55,6 +65,15 @@ const ProductSchema = z
     prep_days_max: z.number().int().min(0).max(120),
     prep_time_text: z.string().trim().max(200),
     customization_fields: z.array(Field).max(20),
+    badge_text: z.string().trim().max(60),
+    badge_icon: IconName,
+    highlights: z.array(Highlight).max(4),
+    includes_title: z.string().trim().max(40),
+    includes: z.array(Include).max(8),
+    addons_title: z.string().trim().max(60),
+    addons_hint: z.string().trim().max(100),
+    addons: z.array(Addon).max(24),
+    info_text: z.string().trim().max(2000),
     tags: z.array(z.string().trim().min(1).max(40)).max(20),
     seo_title: z.string().trim().max(70).nullable(),
     seo_description: z.string().trim().max(170).nullable(),
@@ -63,6 +82,8 @@ const ProductSchema = z
   })
   .superRefine((p, ctx) => {
     if (p.max_quantity < p.min_quantity) ctx.addIssue({ code: "custom", path: ["max_quantity"], message: "El máximo debe ser mayor o igual al mínimo" });
+    const addonKeys = p.addons.map((a) => a.key);
+    if (new Set(addonKeys).size !== addonKeys.length) ctx.addIssue({ code: "custom", path: ["addons"], message: "Hay adicionales repetidos" });
     const keys = p.customization_fields.map((f) => f.key);
     if (new Set(keys).size !== keys.length) ctx.addIssue({ code: "custom", path: ["customization_fields"], message: "Las claves de los campos deben ser únicas" });
     p.customization_fields.forEach((f, i) => {
@@ -87,14 +108,20 @@ export async function saveProductAction(input: unknown): Promise<SaveResult> {
   const { data: clash } = await db.from("products").select("id").eq("slug", slug).maybeSingle();
   if (clash && clash.id !== id) return { ok: false, error: "Ya existe otro producto con esa URL (slug)." };
 
-  const row = { ...data, slug, seo_title: data.seo_title || null, seo_description: data.seo_description || null };
+  const full = { ...data, slug, seo_title: data.seo_title || null, seo_description: data.seo_description || null };
+  // Compatibilidad: si la base aún no tiene las columnas de la página de producto, se guarda sin ellas.
+  const PAGE_COLS = ["badge_text", "badge_icon", "highlights", "includes_title", "includes", "addons_title", "addons_hint", "addons", "info_text"];
+  const legacy = Object.fromEntries(Object.entries(full).filter(([k]) => !PAGE_COLS.includes(k)));
+  const missingCols = (e: { message: string } | null) => !!e && /column|schema cache/i.test(e.message);
   let productId = id;
   if (id) {
-    const { error } = await db.from("products").update(row).eq("id", id);
+    let { error } = await db.from("products").update(full).eq("id", id);
+    if (missingCols(error)) ({ error } = await db.from("products").update(legacy).eq("id", id));
     if (error) return { ok: false, error: "No se pudo guardar: " + error.message };
   } else {
-    const { data: created, error } = await db.from("products").insert(row).select("id").single();
-    if (error) return { ok: false, error: "No se pudo crear: " + error.message };
+    let { data: created, error } = await db.from("products").insert(full).select("id").single();
+    if (missingCols(error)) ({ data: created, error } = await db.from("products").insert(legacy).select("id").single());
+    if (error || !created) return { ok: false, error: "No se pudo crear: " + (error?.message ?? "") };
     productId = created.id;
   }
 

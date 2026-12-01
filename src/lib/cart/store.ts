@@ -22,6 +22,7 @@ export interface CartItem {
   quantityStep: number;
   quantityLabel: string;
   customization: Record<string, string>;
+  addons?: string[]; // claves de los adicionales elegidos
   details: CartDetail[];
   referenceImagePath: string | null;
   referenceImageName: string | null;
@@ -94,8 +95,8 @@ export function useCart() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-export function lineId(productId: string, variantId: string | null, customization: Record<string, string>, ref: string | null) {
-  const raw = JSON.stringify([productId, variantId, Object.entries(customization).sort(), ref]);
+export function lineId(productId: string, variantId: string | null, customization: Record<string, string>, ref: string | null, addons: string[] = []) {
+  const raw = JSON.stringify([productId, variantId, Object.entries(customization).sort(), ref, [...addons].sort()]);
   let h = 0;
   for (let i = 0; i < raw.length; i++) h = (Math.imul(31, h) + raw.charCodeAt(i)) | 0;
   return `${productId.slice(0, 8)}-${(h >>> 0).toString(36)}`;
@@ -103,7 +104,7 @@ export function lineId(productId: string, variantId: string | null, customizatio
 
 export const cart = {
   add(item: Omit<CartItem, "id">) {
-    const id = lineId(item.productId, item.variantId, item.customization, item.referenceImagePath);
+    const id = lineId(item.productId, item.variantId, item.customization, item.referenceImagePath, item.addons);
     const existing = state.items.find((i) => i.id === id);
     const items = existing
       ? state.items.map((i) => (i.id === id ? { ...i, quantity: Math.min(i.maxQuantity, i.quantity + item.quantity) } : i))

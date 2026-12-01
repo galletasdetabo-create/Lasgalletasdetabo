@@ -73,6 +73,7 @@ async function loadGetCatalog(): Promise<Catalog> {
     return {
       ...p,
       category: c ? { id: c.id, slug: c.slug, name: c.name } : null,
+      addons: (p.addons ?? []).map((a) => ({ ...a, image: a.image_id ? media[a.image_id] ?? null : null })),
       images: imagesBy.get(p.id) ?? [],
       variants: variantsBy.get(p.id) ?? [],
     };

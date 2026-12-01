@@ -10,7 +10,6 @@ test.describe("Compra completa (transferencia)", () => {
     // 1) Galletas personalizadas con imagen de referencia
     await page.goto("/producto/galletas-personalizadas-a-tu-gusto");
     await page.getByRole("button", { name: "Mediana · 8 cm" }).click();
-    await page.getByText("Más detalles").click();
     await page.getByLabel(/Tipo de ocasión/).selectOption("Cumpleaños");
     await page.getByLabel(/Diseño solicitado/).fill("Corazones rosados con el nombre en dorado");
     await page.getByLabel(/Texto que debe llevar la galleta/).fill("Feliz día, Sofi");
@@ -131,5 +130,20 @@ test.describe("Compra completa (transferencia)", () => {
     await page.getByRole("button", { name: "Confirmar pedido" }).click();
     await expect(page.getByText(/La fecha más cercana posible es/).first()).toBeVisible();
     await page.evaluate(() => localStorage.removeItem("lgt-cart-v1"));
+  });
+});
+
+// Requiere los adicionales de prueba: node scripts/apply-product-page.mjs --demo-addons (antes de compilar).
+test.describe("Adicionales con precio", () => {
+  test("los adicionales se suman al precio y el servidor lo confirma en el carrito", async ({ page }) => {
+    await page.goto("/producto/detalle-dia-de-la-madre-con-rosas");
+    await page.getByLabel(/Tipo de ocasión/).selectOption({ index: 1 });
+    await page.getByLabel(/Fecha en que las necesitas/).fill(futureDate(12));
+    await page.getByRole("checkbox", { name: /Frutos rojos/ }).click();
+    await expect(page.getByText("$ 103.000").first()).toBeVisible();
+    await page.getByRole("button", { name: "Agregar al carrito" }).click();
+    await page.goto("/carrito");
+    await expect(page.getByText("$ 103.000").first()).toBeVisible();
+    await expect(page.getByText(/Frutos rojos/).first()).toBeVisible();
   });
 });

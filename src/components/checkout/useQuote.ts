@@ -10,6 +10,7 @@ export function toInputItems(items: CartItem[]) {
     variant_id: i.variantId,
     quantity: i.quantity,
     customization: i.customization,
+    addons: i.addons ?? [],
     reference_image_path: i.referenceImagePath,
   }));
 }

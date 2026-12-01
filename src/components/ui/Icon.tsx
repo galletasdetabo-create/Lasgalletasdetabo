@@ -47,7 +47,27 @@ const paths = {
   message: "M4 5h16v11H8l-4 4V5Z",
   logout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
   dollar: "M12 3v18M16 7a4 4 0 0 0-4-2c-2.2 0-4 1.3-4 3s1.8 2.6 4 3 4 1.3 4 3-1.8 3-4 3a4 4 0 0 1-4-2",
+  gift: "M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2 0-4-.5-4-2a2 2 0 0 1 4 0m0 2c2 0 4-.5 4-2a2 2 0 0 0-4 0",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v4m8-4v4",
+  pencil: "m4 20 1-4L16 5l3 3L8 19l-4 1Zm9-12 3 3",
+  star: "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z",
+  cake: "M4 20h16v-7H4zM4 16.5c2 1.5 4-1.5 8 0s6 1.5 8 0M12 13V9m0-1.5v.01",
+  cookie: "M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5ZM8.5 9h.01M9 14.5h.01M14 14h.01M12.5 11h.01",
+  bowl: "M3 11h18a9 9 0 0 1-18 0ZM8 20h8M12 3v4",
+  fruit: "M12 21c-4 0-7-4-7-8 0-3 2-4 4-4h6c2 0 4 1 4 4 0 4-3 8-7 8ZM12 9V5m-3 0 3 2 3-2",
+  egg: "M12 3c-3.5 0-6 5-6 9a6 6 0 0 0 12 0c0-4-2.5-9-6-9Z",
+  balloon: "M12 3a6 6 0 0 0-6 6c0 4 4 7 6 7s6-3 6-7a6 6 0 0 0-6-6Zm0 13-1 3h2l-1-3Zm0 3v2",
 } as const;
+
+/** Iconos que se pueden elegir en la página del producto desde el CRM. */
+export const PRODUCT_ICONS: { value: IconName; label: string }[] = [
+  { value: "gift", label: "Regalo" }, { value: "clock", label: "Reloj" }, { value: "heart", label: "Corazón" }, { value: "box", label: "Caja" },
+  { value: "calendar", label: "Calendario" }, { value: "pencil", label: "Lápiz" }, { value: "star", label: "Estrella" }, { value: "cake", label: "Torta" },
+  { value: "cookie", label: "Galleta" }, { value: "bowl", label: "Tazón" }, { value: "fruit", label: "Fruta" }, { value: "egg", label: "Huevo" },
+  { value: "balloon", label: "Globo" }, { value: "check", label: "Check" }, { value: "truck", label: "Entrega" }, { value: "pin", label: "Ubicación" },
+  { value: "sparkle", label: "Destello" }, { value: "info", label: "Información" }, { value: "tag", label: "Etiqueta" },
+];
+export const iconOr = (n: string): IconName => (n in paths ? (n as IconName) : "sparkle");
 
 export type IconName = keyof typeof paths;
 

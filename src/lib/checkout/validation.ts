@@ -5,6 +5,7 @@ export const CartItemInput = z.object({
   variant_id: z.uuid().nullable(),
   quantity: z.number().int().min(1).max(1000),
   customization: z.record(z.string().max(40), z.string().max(700)).default({}),
+  addons: z.array(z.string().max(40)).max(30).default([]),
   reference_image_path: z
     .string()
     .regex(/^pendientes\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(?:webp|png|jpg)$/, "Ruta de imagen inválida")

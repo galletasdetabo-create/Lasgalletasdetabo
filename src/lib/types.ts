@@ -77,6 +77,10 @@ export interface Variant {
   sort: number;
 }
 
+export interface ProductHighlight { icon: string; text: string }
+export interface ProductInclude { icon: string; label: string }
+export interface ProductAddon { key: string; name: string; price: number; image_id: string | null; image?: ImageRef | null }
+
 export interface Product {
   id: string;
   slug: string;
@@ -100,6 +104,15 @@ export interface Product {
   prep_days_max: number;
   prep_time_text: string;
   customization_fields: CustomizationField[];
+  badge_text: string;
+  badge_icon: string;
+  highlights: ProductHighlight[];
+  includes_title: string;
+  includes: ProductInclude[];
+  addons_title: string;
+  addons_hint: string;
+  addons: ProductAddon[];
+  info_text: string;
   tags: string[];
   seo_title: string | null;
   seo_description: string | null;
