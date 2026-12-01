@@ -163,16 +163,24 @@ export function ProductForm({ product }: { product: Product }) {
   const chip = (selected: boolean, ok = true) =>
     `min-h-10 rounded-full border px-4 font-sans text-[13.5px] font-semibold transition-colors duration-200 ${selected ? "border-gold bg-gold text-white" : ok ? "border-blush bg-white text-chocolate hover:border-gold" : "border-dashed border-blush bg-white text-ink-muted"}`;
 
+  const lead = (f: CustomizationField): "gift" | "pin" | "pencil" | null =>
+    f.type === "select" ? "gift" : f.type === "text" && /direcc|address/i.test(f.key + f.label) ? "pin" : f.type === "textarea" ? "pencil" : null;
+  // Primera vista compacta: campos obligatorios + la primera observación; el resto va en «Más personalización».
+  const firstOptional = fields.find((f) => !f.required && f.type !== "image");
+  const mainFields = fields.filter((f) => f.required || f === firstOptional);
+  const moreFields = fields.filter((f) => !mainFields.includes(f));
   const renderField = (f: CustomizationField) => {
             const id = `f-${f.key}`;
             const err = errors[f.key];
             const describedBy = [f.help ? `${id}-help` : "", err ? `${id}-err` : ""].filter(Boolean).join(" ") || undefined;
-            const common = { id, "data-field": f.key, "aria-invalid": err ? true : undefined, "aria-describedby": describedBy, className: "field" } as const;
+            const common = { id, "data-field": f.key, "aria-invalid": err ? true : undefined, "aria-describedby": describedBy, className: `field ${lead(f) ? "!pl-10" : ""}` } as const;
             return (
               <div key={f.key}>
                 <label htmlFor={id} className="field-label">
                   {f.label} {f.required ? <span className="text-gold-deep" aria-hidden="true">*</span> : <span className="font-normal normal-case tracking-normal text-ink-muted">(opcional)</span>}
                 </label>
+                <div className="relative">
+                {lead(f) ? <span className="pointer-events-none absolute left-3 top-[13px] z-10 text-gold"><Icon name={lead(f)!} size={18} /></span> : null}
                 {f.type === "textarea" ? (
                   <textarea {...common} rows={2} maxLength={f.maxLength} placeholder={f.placeholder} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} required={f.required} />
                 ) : f.type === "select" ? (
@@ -198,15 +206,15 @@ export function ProductForm({ product }: { product: Product }) {
                 ) : (
                   <input {...common} type="text" maxLength={f.maxLength} placeholder={f.placeholder} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} required={f.required} />
                 )}
-                {f.help ? <p id={`${id}-help`} className="field-help">{f.help}</p> : null}
-                {f.type === "date" && minDate ? <p className="field-help">Fecha más cercana disponible: {minDate}</p> : null}
+                </div>
+                {f.help && f.type !== "date" ? <p id={`${id}-help`} className="field-help">{f.help}</p> : null}
                 {err ? <p id={`${id}-err`} className="field-error" role="alert">{err}</p> : null}
               </div>
             );
   };
 
   return (
-    <form ref={formRef} onSubmit={addToCart} noValidate className="mt-6 space-y-5 pb-20 sm:pb-0">
+    <form ref={formRef} onSubmit={addToCart} noValidate className="pform mt-3 space-y-2.5 pb-20 sm:pb-0">
       {variants.length ? (
         useOptions ? (
           groups.map(([key, vals]) => (
@@ -253,36 +261,54 @@ export function ProductForm({ product }: { product: Product }) {
       {errors.__variant ? <p className="field-error" role="alert">{errors.__variant}</p> : null}
 
       {fields.length ? (
-        <section className="rounded-[24px] border border-blush bg-white/80 p-4 sm:p-5" aria-label="Personaliza tu pedido">
-          <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><Icon name="pencil" size={20} className="text-gold" /> Personaliza tu pedido</p>
-          <div className="mt-4 grid items-start gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-            {fields.map((f) => <div key={f.key} className={f.type === "textarea" || f.type === "image" ? "sm:col-span-2 lg:col-span-3" : ""}>{renderField(f)}</div>)}
+        <section className="rounded-[20px] border border-blush bg-white/80 p-3 sm:p-3.5" aria-label="Personaliza tu pedido">
+          <p className="flex items-center gap-2 font-sans text-[16px] font-extrabold text-chocolate"><Icon name="pencil" size={19} className="text-gold" /> Personaliza tu pedido</p>
+          <div className="mt-2.5 grid grid-cols-2 items-start gap-x-3 gap-y-2.5 lg:grid-cols-3">
+            {mainFields.map((f) => <div key={f.key} className={f.type === "textarea" || f.type === "image" || f.type === "text" ? "col-span-2 lg:col-span-1" : ""} style={f.type === "textarea" || f.type === "image" ? { gridColumn: "1 / -1" } : undefined}>{renderField(f)}</div>)}
           </div>
+          <details className="group mt-3 rounded-xl border border-blush bg-cream/60">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 px-3.5 font-sans text-[13.5px] font-bold text-chocolate">
+              <span>Más personalización <span className="font-normal text-ink-muted">(opcional: dedicatoria, imagen, algo extra…)</span></span>
+              <Icon name="chevronDown" size={16} className="shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="space-y-3 px-3.5 pb-3.5">
+              {moreFields.map((f) => <div key={f.key}>{renderField(f)}</div>)}
+              <div>
+                <label htmlFor="f-adicional" className="field-label">¿Algo que no está en la lista? <span className="font-normal text-ink-muted">(lo cotizamos aparte)</span></label>
+                <textarea id="f-adicional" className="field" rows={2} maxLength={600} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Ej. globo, tarjeta, flores… te confirmamos el valor por WhatsApp." />
+              </div>
+            </div>
+          </details>
         </section>
-      ) : null}
+      ) : (
+        <div>
+          <label htmlFor="f-adicional" className="field-label">¿Algo que no está en la lista? <span className="font-normal text-ink-muted">(lo cotizamos aparte)</span></label>
+          <textarea id="f-adicional" className="field" rows={2} maxLength={600} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Ej. globo, tarjeta, flores…" />
+        </div>
+      )}
 
       {optGroups.map((g) => {
         const n = g.options.filter((o) => picked.includes(o.key)).length;
         const hasImages = g.options.some((o) => o.image);
         const err = errors[`grupo_${g.key}`];
         return (
-          <section key={g.key} data-field={`grupo_${g.key}`} tabIndex={-1} className="rounded-[24px] border border-blush bg-blush/35 p-4 outline-none sm:p-5" aria-label={g.name}>
+          <section key={g.key} data-field={`grupo_${g.key}`} tabIndex={-1} className="rounded-[20px] border border-blush bg-blush/35 p-3 outline-none sm:p-3.5" aria-label={g.name}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gold text-gold"><Icon name="plus" size={15} strokeWidth={2.4} /></span> {g.name}{g.required ? <span className="text-gold-deep" aria-hidden="true">*</span> : null}</p>
               {g.description ? <span className="rounded-full bg-white/80 px-3 py-1 font-sans text-[12.5px] font-semibold text-gold-deep">{g.description}</span> : null}
             </div>
             {g.type === "multiple" && g.max > 0 ? <p className="mt-1 text-[12.5px] text-ink-muted">Elige hasta {g.max} ({n}/{g.max})</p> : null}
-            <ul className={`mt-4 grid gap-2.5 ${hasImages ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`} role={g.type === "single" ? "radiogroup" : "group"} aria-label={g.name}>
+            <ul className={`mt-3 grid gap-2 ${hasImages ? "grid-cols-3 lg:grid-cols-6" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`} role={g.type === "single" ? "radiogroup" : "group"} aria-label={g.name}>
               {g.options.filter((o) => o.active !== false).map((o) => {
                 const on = picked.includes(o.key);
                 const full = g.type === "multiple" && g.max > 0 && n >= g.max && !on;
                 return (
                   <li key={o.key}>
                     <button type="button" role={g.type === "single" ? "radio" : "checkbox"} aria-checked={on} disabled={full} onClick={() => toggle(g, o.key)}
-                      className={`relative flex h-full w-full ${hasImages ? "flex-col items-center gap-1.5 p-2.5 text-center" : "items-center justify-between gap-3 px-4 py-3 text-left"} rounded-2xl border-2 transition-colors disabled:opacity-45 ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"}`}>
-                      {hasImages ? <span className="relative block h-14 w-full">{o.image ? <Image src={o.image.url} alt="" fill sizes="96px" className="object-contain" /> : <Icon name="sparkle" size={26} className="mx-auto mt-2 text-gold" />}</span> : null}
+                      className={`relative flex h-full w-full ${hasImages ? "flex-col items-center gap-1 p-2 text-center" : "items-center justify-between gap-3 px-4 py-3 text-left"} rounded-2xl border-2 transition-colors disabled:opacity-45 ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"}`}>
+                      {hasImages ? <span className="relative block h-10 w-full sm:h-11">{o.image ? <Image src={o.image.url} alt="" fill sizes="96px" className="object-contain" /> : <Icon name="sparkle" size={26} className="mx-auto mt-2 text-gold" />}</span> : null}
                       <span className={`${hasImages ? "absolute left-2 top-2" : "order-first"} flex h-5 w-5 shrink-0 items-center justify-center ${g.type === "single" ? "rounded-full" : "rounded-md"} border-2 ${on ? "border-gold bg-gold text-white" : "border-blush bg-white"}`}>{on ? <Icon name="check" size={13} strokeWidth={3} /> : null}</span>
-                      <span className="flex-1 font-sans text-[13.5px] font-semibold leading-tight text-chocolate">{o.name}</span>
+                      <span className="flex-1 font-sans text-[12.5px] font-semibold leading-tight text-chocolate sm:text-[13px]">{o.name}</span>
                       {o.price > 0 ? <span className="font-sans text-[14px] font-extrabold text-gold-deep">+ {formatCOP(o.price)}</span> : null}
                     </button>
                   </li>
@@ -294,12 +320,7 @@ export function ProductForm({ product }: { product: Product }) {
         );
       })}
 
-      <div>
-        <label htmlFor="f-adicional" className="field-label">¿Quieres añadir algo que no está en la lista? <span className="font-normal text-ink-muted">(opcional)</span></label>
-        <textarea id="f-adicional" className="field" rows={2} maxLength={600} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Ej. globo, tarjeta, flores… lo cotizamos aparte y te confirmamos por WhatsApp." />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[24px] border border-blush bg-white p-3 sm:p-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[20px] border border-blush bg-white p-2.5 sm:p-3">
         <QuantityStepper value={qty} min={product.min_quantity} max={product.max_quantity} step={product.quantity_step} label={product.name} onChange={setQty} />
         <div className="min-w-[150px] flex-1">
           <p className="font-sans text-[15px] font-bold text-chocolate">Total: <span className="text-[26px] font-extrabold text-gold-deep">{formatCOP(unitPrice * qty)}</span>

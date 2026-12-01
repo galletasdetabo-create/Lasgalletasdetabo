@@ -69,6 +69,7 @@ test.describe("Tienda pública", () => {
     await page.goto("/producto/galletas-personalizadas-a-tu-gusto");
     await expect(page.getByRole("heading", { level: 1, name: "Galletas personalizadas a tu gusto" })).toBeVisible();
     await expect(page.getByText(/Preparación Entre/).first()).toBeVisible();
+    await page.getByText("Más personalización").click();
     for (const label of ["Tipo de ocasión", "Diseño solicitado", "Texto que debe llevar la galleta", "Colores preferidos", "Fecha en que las necesitas", "Imagen de referencia", "Observaciones"]) {
       await expect(page.getByText(label, { exact: false }).first()).toBeVisible();
     }

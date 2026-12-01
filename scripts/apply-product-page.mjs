@@ -86,7 +86,7 @@ const PRODUCTS = [
     variants: [],
     fields: [
       { key: "ocasion", label: "Tipo de ocasión", type: "select", required: true, options: ["Cumpleaños", "Aniversario", "Día de la Madre", "Día del Padre", "Graduación", "Navidad", "San Valentín", "Otro"] },
-      dateField("fecha_entrega", "Fecha de entrega", "Fecha más cercana según la preparación."),
+      dateField("fecha_entrega", "Fecha de entrega", ""),
       { key: "direccion_entrega", label: "Dirección de entrega", type: "text", required: true, placeholder: "Cra 45 #10-25, apto 302, barrio…", maxLength: 160 },
       { key: "observaciones_entrega", label: "Observaciones de entrega", type: "textarea", required: false, maxLength: 250,
         placeholder: "Quién recibe, apartamento, torre, piso, instrucciones de acceso, portería, con quién dejar el pedido si no está…" },
