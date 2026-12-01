@@ -42,7 +42,6 @@ export default async function Dashboard() {
     { done: !!settings.whatsapp.number, label: "Configurar el número de WhatsApp", href: "/admin/ajustes?tab=whatsapp" },
     { done: !!settings.contact.email || !!settings.contact.phone, label: "Agregar correo o teléfono de contacto", href: "/admin/ajustes?tab=contacto" },
     { done: !!settings.social.instagram, label: "Agregar la cuenta de Instagram", href: "/admin/ajustes?tab=redes" },
-    { done: !!settings.legal.privacy && !!settings.legal.terms, label: "Publicar política de privacidad y términos", href: "/admin/ajustes?tab=legal" },
     { done: !!settings.commerce.transfer_instructions, label: "Escribir los datos para transferencias", href: "/admin/ajustes?tab=comercio" },
     { done: (sampleR.count ?? 0) === 0, label: `Reemplazar precios de prueba (${sampleR.count ?? 0} productos)`, href: "/admin/productos?muestra=1" },
     { done: (stockR.count ?? 0) === 0, label: `Reemplazar fotografías de stock (${stockR.count ?? 0})`, href: "/admin/medios?carpeta=stock" },
@@ -52,7 +51,7 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader title={`Hola${user.fullName ? ", " + user.fullName.split(" ")[0] : ""}`} description="Resumen de los últimos 30 días." actions={<Link href="/admin/pedidos" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-chocolate px-5 text-sm font-semibold text-white hover:bg-rose-deep"><Icon name="bag" size={16} /> Ver pedidos</Link>} />
+      <PageHeader title={`¡Hola${user.fullName ? ", " + user.fullName.split(" ")[0] : ""}!`} description="Resumen de los últimos 30 días." actions={<Link href="/admin/pedidos" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-chocolate px-5 text-sm font-semibold text-white hover:bg-rose-deep"><Icon name="bag" size={16} /> Ver pedidos</Link>} />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat label="Ventas pagadas" value={formatCOP(s.sales_paid)} hint={`Pedidos no cancelados: ${formatCOP(s.sales_all)}`} icon="dollar" />

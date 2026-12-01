@@ -1,0 +1,11 @@
+import { chromium, devices } from "@playwright/test";
+const [out, route, w] = [process.argv[2], process.argv[3], Number(process.argv[4] ?? 1440)];
+const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+const ctx = await b.newContext(w < 600 ? { ...devices["Pixel 7"] } : { viewport: { width: w, height: 900 } });
+const p = await ctx.newPage();
+await p.goto("http://localhost:7000" + route, { waitUntil: "networkidle" });
+await p.waitForTimeout(1500);
+await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } window.scrollTo(0, 0); });
+await p.waitForTimeout(800);
+await p.screenshot({ path: out, fullPage: true, type: "jpeg", quality: 55 });
+await b.close();

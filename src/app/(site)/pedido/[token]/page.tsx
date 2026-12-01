@@ -118,10 +118,14 @@ async function OrderDetail({ params, searchParams }: PageProps<"/pedido/[token]"
           <section className="rounded-[26px] bg-white/90 p-6 ring-1 ring-line text-sm" aria-labelledby="entrega">
             <h2 id="entrega" className="text-xl">Entrega</h2>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-              <dt className="text-ink-muted">Fecha deseada</dt><dd>{formatDate(order.desired_date)}</dd>
+              {order.recipient_name ? (<><dt className="text-ink-muted">Para</dt><dd>{order.recipient_name}{order.recipient_relationship ? ` (${order.recipient_relationship})` : ""}</dd></>) : null}
+              {order.recipient_phone ? (<><dt className="text-ink-muted">Teléfono de entrega</dt><dd>{order.recipient_phone}</dd></>) : null}
+              <dt className="text-ink-muted">Fecha deseada</dt><dd>{formatDate(order.desired_date)}{order.delivery_slot ? ` · ${order.delivery_slot}` : ""}</dd>
               <dt className="text-ink-muted">Método</dt><dd>{order.delivery_method_name}</dd>
               {order.address ? (<><dt className="text-ink-muted">Dirección</dt><dd>{order.address}{order.neighborhood ? `, ${order.neighborhood}` : ""}{order.city ? `, ${order.city}` : ""}</dd></>) : null}
-              <dt className="text-ink-muted">A nombre de</dt><dd>{order.customer_name}</dd>
+              {order.occasion ? (<><dt className="text-ink-muted">Ocasión</dt><dd>{order.occasion}</dd></>) : null}
+              {order.gift_message ? (<><dt className="text-ink-muted">Mensaje de la tarjeta</dt><dd className="italic">“{order.gift_message}”</dd></>) : null}
+              <dt className="text-ink-muted">Quién envía</dt><dd>{order.customer_name}</dd>
             </dl>
           </section>
           {wa && order.payment_method !== "whatsapp" && sp.wa !== "1" ? (

@@ -43,6 +43,8 @@ describe("validación del checkout", () => {
   const base = {
     customer: { name: "Ana Pérez", email: "ana@example.com", phone: "300 123 4567" },
     desired_date: "2030-01-10",
+    recipient_name: "Laura Gómez",
+    recipient_phone: "300 765 4321",
     delivery_method_id: "6f1c2b9e-1111-4a2b-9c3d-123456789abc",
     payment_method: "transferencia",
     accept_terms: true,

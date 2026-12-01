@@ -37,31 +37,31 @@ export const SECTION_DEFS: SectionDef[] = [
   {
     type: "hero",
     label: "Portada (hero)",
-    description: "Portada a pantalla completa con diapositivas. Cada diapositiva tiene su propio texto, botones e imagen.",
-    variants: [{ value: "slider", label: "Carrusel a pantalla completa" }],
+    description: "Portada con el texto a la izquierda y una imagen a la derecha. Se muestra la primera diapositiva.",
+    variants: [{ value: "split", label: "Texto e imagen" }],
     fields: [
-      { name: "slides", label: "Diapositivas", kind: "list", maxItems: 5, fields: [
-        { name: "bg", label: "Fondo (opcional, a pantalla completa, 1900 × 900 px)", kind: "image" },
-        { name: "image", label: "Imagen del producto (con fondo, recortada y sin fondo se coloca a la izquierda)", kind: "image" },
-        { name: "eyebrow", label: "Subtítulo caligráfico", kind: "text" },
-        { name: "title", label: "Título (una o dos palabras)", kind: "text" },
-        { name: "text", label: "Texto", kind: "textarea" },
+      { name: "slides", label: "Portada", kind: "list", maxItems: 1, fields: [
+        { name: "bg", label: "Fondo del marco de la imagen (opcional)", kind: "image" },
+        { name: "image", label: "Imagen principal (si hay fondo, usa una imagen recortada sin fondo)", kind: "image" },
+        { name: "eyebrow", label: "Frase pequeña sobre el título", kind: "text" },
+        { name: "title", label: "Título", kind: "text" },
+        { name: "text", label: "Subtítulo", kind: "textarea" },
         { name: "cta_primary_label", label: "Botón principal", kind: "text" },
         { name: "cta_primary_href", label: "Enlace del botón principal", kind: "url" },
-        { name: "cta_secondary_label", label: "Botón secundario", kind: "text" },
-        { name: "cta_secondary_href", label: "Enlace del botón secundario", kind: "url" },
+        { name: "cta_secondary_label", label: "Botón de WhatsApp (se oculta si no hay número configurado)", kind: "text" },
+        { name: "cta_secondary_href", label: "Enlace del botón de WhatsApp", kind: "url", help: "Escribe whatsapp: para abrir el chat configurado." },
       ] },
     ],
   },
   {
     type: "categories",
     label: "Categorías destacadas",
-    description: "Presentación de las líneas principales con imagen y enlace.",
-    variants: [{ value: "default", label: "Tarjetas" }],
+    description: "Categorías u ocasiones con imagen y enlace. «Miniaturas» es la franja redonda bajo la portada; «Tarjetas grandes» sirve para las ocasiones.",
+    variants: [{ value: "default", label: "Miniaturas (franja)" }, { value: "cards", label: "Tarjetas grandes" }],
     fields: [
       ...heading,
       { name: "intro", label: "Introducción", kind: "textarea" },
-      { name: "items", label: "Tarjetas", kind: "list", maxItems: 4, fields: [
+      { name: "items", label: "Elementos", kind: "list", maxItems: 8, fields: [
         { name: "title", label: "Título", kind: "text" },
         { name: "text", label: "Descripción", kind: "textarea" },
         { name: "image", label: "Imagen", kind: "image" },
@@ -264,6 +264,7 @@ export const SECTION_BY_TYPE = Object.fromEntries(SECTION_DEFS.map((d) => [d.typ
 
 export const CMS_PAGES: { key: string; label: string; path: string }[] = [
   { key: "home", label: "Inicio", path: "/" },
+  { key: "ocasiones", label: "Ocasiones", path: "/ocasiones" },
   { key: "nosotros", label: "Nosotros", path: "/nosotros" },
   { key: "preguntas-frecuentes", label: "Preguntas frecuentes", path: "/preguntas-frecuentes" },
   { key: "contacto", label: "Contacto", path: "/contacto" },

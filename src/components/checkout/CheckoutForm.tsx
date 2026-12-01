@@ -29,11 +29,31 @@ const ID_TYPES = [
   ["PAS", "Pasaporte"],
 ];
 
+const OCCASIONS = [
+  "Cumpleaños",
+  "Aniversario",
+  "Amor y amistad",
+  "Día de la madre",
+  "Día del padre",
+  "Graduación",
+  "Agradecimiento",
+  "Nacimiento / Baby shower",
+  "Condolencias",
+  "Navidad",
+  "Otra",
+];
+
+const DELIVERY_SLOTS = [
+  "Mañana (8:00 a. m. – 12:00 m.)",
+  "Tarde (12:00 m. – 6:00 p. m.)",
+  "Noche (6:00 p. m. – 9:00 p. m.)",
+];
+
 export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
   const router = useRouter();
   const { items, coupon } = useCart();
   const [deliveryId, setDeliveryId] = useState<string | null>(methods[0]?.id ?? null);
-  const [method, setMethod] = useState<PaymentMethod>(payments.pse ? "mercadopago_pse" : "transferencia");
+  const [method, setMethod] = useState<PaymentMethod>(payments.whatsapp ? "whatsapp" : payments.pse ? "mercadopago_pse" : "transferencia");
   const [v, setV] = useState<Record<string, string>>({ entityType: "individual", idType: "CC" });
   const [accept, setAccept] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -77,6 +97,9 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
     if (!v.name?.trim() || v.name.trim().length < 3) errs["customer.name"] = "Escribe tu nombre completo";
     if (!/^\S+@\S+\.\S+$/.test(v.email ?? "")) errs["customer.email"] = "Correo electrónico inválido";
     if (!/^[+\d\s()-]{7,20}$/.test(v.phone ?? "")) errs["customer.phone"] = "Ingresa un teléfono válido";
+    if (!v.recipient_name?.trim() || v.recipient_name.trim().length < 2) errs.recipient_name = "Escribe el nombre de quien recibe el detalle";
+    if (!/^[+\d\s()-]{7,20}$/.test(v.recipient_phone ?? "")) errs.recipient_phone = "Ingresa un teléfono de entrega válido";
+    if ((v.gift_message ?? "").trim().length > 400) errs.gift_message = "El mensaje no puede superar 400 caracteres";
     if (!deliveryId) errs.delivery_method_id = "Elige un método de entrega";
     if (delivery?.requires_address) {
       if (!v.address?.trim()) errs.address = "Indica la dirección";
@@ -85,6 +108,7 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
     }
     if (!desiredDate) errs.desired_date = "Elige la fecha de entrega";
     else if (minDate && desiredDate < minDate) errs.desired_date = `La fecha más cercana posible es ${minDate}`;
+    if (!v.delivery_slot?.trim()) errs.delivery_slot = "Elige la jornada de entrega";
     if (method === "mercadopago_pse") {
       if (!v.idNumber?.trim()) errs["pse.idNumber"] = "Ingresa tu número de documento";
       if (!v.bank) errs["pse.bank"] = "Elige tu banco";
@@ -107,6 +131,12 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
         neighborhood: v.neighborhood ?? "",
         zip_code: v.zip_code ?? "",
         desired_date: desiredDate,
+        delivery_slot: v.delivery_slot ?? "",
+        recipient_name: v.recipient_name ?? "",
+        recipient_phone: v.recipient_phone ?? "",
+        recipient_relationship: v.recipient_relationship ?? "",
+        occasion: v.occasion ?? "",
+        gift_message: v.gift_message ?? "",
         delivery_method_id: deliveryId,
         notes: v.notes ?? "",
         payment_method: method,
@@ -127,6 +157,8 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
         window.location.assign(res.redirectUrl);
         return;
       }
+      // Pedido por WhatsApp: se abre el chat con el mensaje listo; si el navegador lo bloquea, la página del pedido tiene el botón.
+      if (res.whatsappUrl) window.open(res.whatsappUrl, "_blank", "noopener");
       router.push(res.orderUrl + (res.paymentError ? "?pago=error" : res.whatsappUrl ? "?wa=1" : ""));
     });
   }
@@ -159,6 +191,26 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
     </div>
   );
 
+  const selectField = (name: string, label: string, options: string[], placeholder: string, hint?: string) => (
+    <div>
+      <label htmlFor={name} className="field-label">{label}</label>
+      <select
+        id={name}
+        data-err={name}
+        className="field"
+        value={v[name] ?? ""}
+        onChange={(e) => set(name, e.target.value)}
+        aria-invalid={err(name) ? true : undefined}
+        aria-describedby={err(name) ? `${name}-e` : undefined}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+      {hint ? <p className="field-help">{hint}</p> : null}
+      {err(name) ? <p id={`${name}-e`} className="field-error" role="alert">{err(name)}</p> : null}
+    </div>
+  );
+
   const payOption = (id: PaymentMethod, title: string, desc: string, icon: Parameters<typeof Icon>[0]["name"], disabled = false, reason?: string | null) => (
     <label className={`flex cursor-pointer gap-4 rounded-2xl border p-4 transition-all duration-300 ${disabled ? "cursor-not-allowed border-dashed border-line bg-mist/60 opacity-70" : method === id ? "border-chocolate bg-cream/70 shadow-sm" : "border-line bg-white hover:border-rose"}`}>
       <input type="radio" name="payment" value={id} checked={method === id} disabled={disabled} onChange={() => setMethod(id)} className="mt-1 h-4 w-4 accent-[var(--brand-chocolate)]" />
@@ -175,18 +227,37 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
         {formError ? <div className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-900 ring-1 ring-rose-200" role="alert">{formError}</div> : null}
 
         <fieldset className="rounded-[26px] bg-white/85 p-6 ring-1 ring-line sm:p-8">
-          <legend className="sr-only">Tus datos</legend>
-          <h2 className="flex items-center gap-3 text-[1.5rem]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-chocolate text-sm text-white">1</span> Tus datos</h2>
+          <legend className="sr-only">Datos de quien envía</legend>
+          <h2 className="flex items-center gap-3 text-[1.5rem]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-chocolate text-sm text-white">1</span> Quién envía</h2>
+          <p className="mt-2 text-sm text-ink-soft">Tus datos de contacto, por si necesitamos coordinar la entrega contigo.</p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">{field("customer.name", "Nombre completo", { autoComplete: "name", required: true })}</div>
-            {field("customer.phone", "Teléfono / WhatsApp", { type: "tel", autoComplete: "tel", inputMode: "tel", required: true })}
+            <div className="sm:col-span-2">{field("customer.name", "Nombre de quien envía", { autoComplete: "name", required: true })}</div>
+            {field("customer.phone", "Teléfono de contacto / WhatsApp", { type: "tel", autoComplete: "tel", inputMode: "tel", required: true })}
             {field("customer.email", "Correo electrónico", { type: "email", autoComplete: "email", required: true })}
           </div>
         </fieldset>
 
         <fieldset className="rounded-[26px] bg-white/85 p-6 ring-1 ring-line sm:p-8">
+          <legend className="sr-only">Cuéntanos para quién va el detalle</legend>
+          <h2 className="flex items-center gap-3 text-[1.5rem]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-chocolate text-sm text-white">2</span> Cuéntanos para quién va</h2>
+          <p className="mt-2 text-sm text-ink-soft">Un detalle personalizado llega mejor cuando sabemos a quién sorprendemos.</p>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2">{field("recipient_name", "Nombre de la persona a sorprender", { autoComplete: "off", required: true })}</div>
+            {field("recipient_phone", "Teléfono de entrega", { type: "tel", inputMode: "tel", required: true }, "Nos ayuda a coordinar con quien recibe.")}
+            {field("recipient_relationship", "Parentesco o relación", {}, 'Ej.: «mi novia», «mi esposo», «mi mamá».')}
+            <div className="sm:col-span-2">{selectField("occasion", "Ocasión", OCCASIONS, "Elige una ocasión (opcional)")}</div>
+            <div className="sm:col-span-2">
+              <label htmlFor="gift_message" className="field-label">Mensaje para la tarjeta <span className="font-normal text-ink-muted">(opcional)</span></label>
+              <textarea id="gift_message" data-err="gift_message" className="field" rows={3} maxLength={400} value={v.gift_message ?? ""} onChange={(e) => set("gift_message", e.target.value)} placeholder="Si no tienes uno, te ayudamos a escribirlo." aria-invalid={err("gift_message") ? true : undefined} aria-describedby={err("gift_message") ? "gift_message-e" : undefined} />
+              <p className="field-help text-right">{(v.gift_message ?? "").length}/400</p>
+              {err("gift_message") ? <p id="gift_message-e" className="field-error" role="alert">{err("gift_message")}</p> : null}
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="rounded-[26px] bg-white/85 p-6 ring-1 ring-line sm:p-8">
           <legend className="sr-only">Entrega</legend>
-          <h2 className="flex items-center gap-3 text-[1.5rem]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-chocolate text-sm text-white">2</span> Entrega</h2>
+          <h2 className="flex items-center gap-3 text-[1.5rem]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-chocolate text-sm text-white">3</span> Entrega</h2>
           <div className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Método de entrega">
             {methods.map((m) => (
               <label key={m.id} className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition-all duration-300 ${deliveryId === m.id ? "border-chocolate bg-cream/70" : "border-line bg-white hover:border-rose"}`}>
@@ -208,21 +279,22 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
                 {method === "mercadopago_pse" ? field("zip_code", "Código postal (opcional)", { inputMode: "numeric", autoComplete: "postal-code", maxLength: 10 }) : null}
               </>
             ) : null}
-            {field("desired_date", "Fecha deseada de entrega", { type: "date", min: minDate || undefined }, minDate ? `La fecha más cercana disponible es ${minDate}, según el tiempo de preparación de tus productos.` : undefined)}
+            {field("desired_date", "Fecha de entrega", { type: "date", min: minDate || undefined }, minDate ? `La fecha más cercana disponible es ${minDate}, según el tiempo de preparación de tus productos.` : undefined)}
+            {selectField("delivery_slot", "Horario de entrega (jornada)", DELIVERY_SLOTS, "Elige la jornada")}
             <div className="sm:col-span-2">
               <label htmlFor="notes" className="field-label">Observaciones del pedido <span className="font-normal text-ink-muted">(opcional)</span></label>
-              <textarea id="notes" className="field" rows={3} maxLength={1000} value={v.notes ?? ""} onChange={(e) => set("notes", e.target.value)} placeholder="Indicaciones de entrega, horario preferido, etc." />
+              <textarea id="notes" className="field" rows={3} maxLength={1000} value={v.notes ?? ""} onChange={(e) => set("notes", e.target.value)} placeholder="Indicaciones de entrega, referencias del lugar, etc." />
             </div>
           </div>
         </fieldset>
 
         <fieldset className="rounded-[26px] bg-white/85 p-6 ring-1 ring-line sm:p-8">
           <legend className="sr-only">Pago</legend>
-          <h2 className="flex items-center gap-3 text-[1.5rem]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-chocolate text-sm text-white">3</span> Pago</h2>
+          <h2 className="flex items-center gap-3 text-[1.5rem]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-chocolate text-sm text-white">4</span> Pago</h2>
           <div className="mt-6 space-y-3" role="radiogroup" aria-label="Método de pago">
-            {payOption("mercadopago_pse", "PSE · Mercado Pago", "Paga desde tu banco de forma segura. Te llevaremos a tu banco para autorizar el pago.", "lock", !payments.pse, payments.pseReason)}
+            {payments.whatsapp ? payOption("whatsapp", "Enviar pedido por WhatsApp", "Registramos tu pedido y abrimos WhatsApp con el resumen listo para confirmar disponibilidad, entrega y pago contigo.", "whatsapp") : null}
             {payOption("transferencia", "Transferencia o pago coordinado", payments.transferInstructions ? "Verás los datos para transferir al confirmar tu pedido." : "Registramos tu pedido y te enviamos los datos de pago para confirmarlo.", "card")}
-            {payments.whatsapp ? payOption("whatsapp", "Pedido por WhatsApp", "Registramos tu pedido y lo confirmamos contigo por WhatsApp.", "whatsapp") : null}
+            {payOption("mercadopago_pse", "PSE · Mercado Pago", "Paga desde tu banco de forma segura. Te llevaremos a tu banco para autorizar el pago.", "lock", !payments.pse, payments.pseReason)}
           </div>
 
           {method === "mercadopago_pse" ? (
@@ -287,13 +359,14 @@ export function CheckoutForm({ methods, payments, note, hasPrivacy }: Props) {
           <label className="mt-6 flex gap-3 text-sm text-ink-soft">
             <input type="checkbox" checked={accept} onChange={(e) => { setAccept(e.target.checked); setErrors((x) => ({ ...x, accept_terms: "" })); }} className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand-chocolate)]" data-err="accept_terms" />
             <span>
-              Autorizo el tratamiento de mis datos personales para gestionar este pedido
-              {hasPrivacy ? <> según la <Link href="/legal/privacidad" className="text-rose-deep underline" target="_blank">política de privacidad</Link></> : null}.
+              Acepto las <Link href="/legal/politicas" className="text-rose-deep underline" target="_blank">políticas del servicio</Link>
+              {" "}y autorizo el tratamiento de mis datos personales
+              {hasPrivacy ? <> según la <Link href="/legal/privacidad" className="text-rose-deep underline" target="_blank">política de privacidad</Link></> : null} para gestionar este pedido.
             </span>
           </label>
           {err("accept_terms") ? <p className="field-error">{err("accept_terms")}</p> : null}
           <button type="submit" className="btn mt-6 w-full" disabled={pending || loading || !quote || quote.hasErrors}>
-            {pending ? "Procesando…" : method === "mercadopago_pse" ? "Pagar con PSE" : "Confirmar pedido"}
+            {pending ? "Procesando…" : method === "mercadopago_pse" ? "Pagar con PSE" : method === "whatsapp" ? "Enviar pedido por WhatsApp" : "Confirmar pedido"}
           </button>
           <p className="mt-3 flex items-center justify-center gap-2 text-xs text-ink-muted"><Icon name="lock" size={14} /> Total verificado por la tienda al confirmar</p>
         </div>

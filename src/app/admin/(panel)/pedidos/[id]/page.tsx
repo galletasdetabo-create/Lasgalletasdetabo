@@ -122,8 +122,17 @@ export default async function OrderDetailPage(props: PageProps<"/admin/pedidos/[
             <dl className="space-y-2 text-sm">
               <div><dt className="text-ink-muted">Método</dt><dd>{order.delivery_method_name}</dd></div>
               <div><dt className="text-ink-muted">Fecha deseada</dt><dd className="font-medium">{formatDate(order.desired_date)}</dd></div>
+              {order.delivery_slot ? <div><dt className="text-ink-muted">Jornada</dt><dd>{order.delivery_slot}</dd></div> : null}
               {order.address ? <div><dt className="text-ink-muted">Dirección</dt><dd>{order.address}<br />{order.neighborhood}, {order.city}</dd></div> : null}
               {order.notes ? <div><dt className="text-ink-muted">Observaciones del cliente</dt><dd className="whitespace-pre-wrap">{order.notes}</dd></div> : null}
+            </dl>
+          </Card>
+          <Card title="Detalle sorpresa">
+            <dl className="space-y-2 text-sm">
+              <div><dt className="text-ink-muted">Para</dt><dd className="font-medium">{order.recipient_name || "—"}{order.recipient_relationship ? ` (${order.recipient_relationship})` : ""}</dd></div>
+              {order.recipient_phone ? <div><dt className="text-ink-muted">Teléfono de entrega</dt><dd><a className="text-rose-deep underline" href={`tel:${order.recipient_phone}`}>{order.recipient_phone}</a></dd></div> : null}
+              {order.occasion ? <div><dt className="text-ink-muted">Ocasión</dt><dd>{order.occasion}</dd></div> : null}
+              {order.gift_message ? <div><dt className="text-ink-muted">Mensaje para la tarjeta</dt><dd className="whitespace-pre-wrap italic">“{order.gift_message}”</dd></div> : null}
             </dl>
           </Card>
         </div>

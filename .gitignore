@@ -54,3 +54,6 @@ scripts/.marble-preview.jpg
 /.wrangler
 .dev.vars
 !.env.production
+
+# Herramientas locales
+/.serena

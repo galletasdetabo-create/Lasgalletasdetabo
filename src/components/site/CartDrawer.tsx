@@ -131,7 +131,7 @@ export default function CartDrawer() {
                     <p className="mt-1 text-xs text-ink-muted">El total final, la entrega y los descuentos se calculan al confirmar.</p>
                     <div className="mt-4 grid grid-cols-2 gap-3">
                       <Link href="/carrito" className="btn btn-outline" onClick={() => cart.close()}>Ver carrito</Link>
-                      <Link href="/checkout" className="btn" onClick={() => cart.close()}>Pagar</Link>
+                      <Link href="/checkout" className="btn" onClick={() => cart.close()}>Hacer mi pedido</Link>
                     </div>
                   </div>
                 </>

@@ -161,6 +161,12 @@ export interface Order {
   city: string;
   neighborhood: string;
   desired_date: string | null;
+  delivery_slot: string;
+  recipient_name: string;
+  recipient_phone: string;
+  recipient_relationship: string;
+  occasion: string;
+  gift_message: string;
   delivery_method_name: string;
   delivery_fee: number;
   notes: string;

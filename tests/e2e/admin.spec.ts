@@ -40,9 +40,9 @@ test.describe("Panel administrativo (CRM)", () => {
   });
 
   test("CMS: borrador → vista previa → publicar", async ({ page, context }) => {
-    const nuevo = `Nuestra historia ${Date.now() % 1000}`;
+    const nuevo = `Nuestros productos ${Date.now() % 1000}`;
     await page.goto("/admin/contenido/home");
-    await page.getByRole("button", { name: "Editar" }).nth(1).click();
+    await page.getByRole("button", { name: "Editar" }).nth(2).click();
     await page.getByLabel("Título", { exact: true }).fill(nuevo);
     await page.getByRole("button", { name: "Guardar borrador" }).click();
     await expect(page.getByText(/Borrador guardado/)).toBeVisible();
@@ -50,7 +50,7 @@ test.describe("Panel administrativo (CRM)", () => {
     // El público todavía ve la versión publicada
     const pub = await context.newPage();
     await pub.goto("/");
-    await expect(pub.getByRole("heading", { level: 2, name: "Nuestra historia" })).toBeVisible();
+    await expect(pub.getByRole("heading", { level: 2, name: "Nuestros productos" })).toBeVisible();
     // La vista previa muestra el borrador
     await pub.goto("/admin/vista-previa/home");
     await expect(pub.getByText(/Vista previa de «Inicio»/)).toBeVisible();
@@ -63,8 +63,8 @@ test.describe("Panel administrativo (CRM)", () => {
 
     // Restaurar el texto original
     await page.reload();
-    await page.getByRole("button", { name: "Editar" }).nth(1).click();
-    await page.getByLabel("Título", { exact: true }).fill("Nuestra historia");
+    await page.getByRole("button", { name: "Editar" }).nth(2).click();
+    await page.getByLabel("Título", { exact: true }).fill("Nuestros productos");
     await page.getByRole("button", { name: "Guardar borrador" }).click();
     await expect(page.getByText(/Borrador guardado/)).toBeVisible();
     await page.getByRole("button", { name: "Publicar cambios" }).click();
@@ -79,9 +79,9 @@ test.describe("Panel administrativo (CRM)", () => {
     // La invalidación es inmediata; se recarga por si una regeneración previa (de otra prueba) terminó justo después.
     await expect(async () => {
       await page.goto("/");
-      await expect(page.getByRole("heading", { name: "Escríbenos por WhatsApp" })).toBeVisible({ timeout: 3_000 });
+      await expect(page.getByRole("link", { name: "Cotiza por WhatsApp" })).toBeVisible({ timeout: 3_000 });
     }).toPass({ timeout: 90_000 });
-    await expect(page.getByRole("link", { name: "Pedir por WhatsApp" }).first()).toHaveAttribute("href", /wa\.me\/573000000000/);
+    await expect(page.getByRole("link", { name: "Cotiza por WhatsApp" }).first()).toHaveAttribute("href", /wa\.me\/573000000000/);
     // Restaurar (sin número no se muestra nada de WhatsApp)
     await page.goto("/admin/ajustes?tab=whatsapp");
     await page.getByLabel("Número de WhatsApp").fill("");
@@ -89,7 +89,7 @@ test.describe("Panel administrativo (CRM)", () => {
     await expect(page.getByText(/Guardado/)).toBeVisible();
     await expect(async () => {
       await page.goto("/");
-      await expect(page.getByRole("heading", { name: "Escríbenos por WhatsApp" })).toHaveCount(0, { timeout: 3_000 });
+      await expect(page.getByRole("link", { name: "Cotiza por WhatsApp" })).toHaveCount(0, { timeout: 3_000 });
     }).toPass({ timeout: 90_000 });
   });
 

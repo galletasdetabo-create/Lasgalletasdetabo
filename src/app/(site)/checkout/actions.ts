@@ -70,6 +70,12 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderResult
       city: data.city,
       neighborhood: data.neighborhood,
       desired_date: data.desired_date,
+      delivery_slot: data.delivery_slot,
+      recipient_name: data.recipient_name,
+      recipient_phone: data.recipient_phone,
+      recipient_relationship: data.recipient_relationship,
+      occasion: data.occasion,
+      gift_message: data.gift_message,
       delivery_method_id: data.delivery_method_id,
       notes: data.notes,
       payment_method: data.payment_method,
@@ -104,9 +110,12 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderResult
       `¡Hola! Acabo de hacer el pedido *${order.number}* en la tienda en línea.`,
       ...lines,
       `Total: *${formatCOP(order.total)}*`,
-      `Fecha deseada: ${formatDate(data.desired_date)}`,
-      `Nombre: ${data.customer.name}`,
-    ].join("\n");
+      `Fecha deseada: ${formatDate(data.desired_date)}${data.delivery_slot ? ` · ${data.delivery_slot}` : ""}`,
+      `Para: ${data.recipient_name}${data.recipient_relationship ? ` (${data.recipient_relationship})` : ""} · Tel. ${data.recipient_phone}`,
+      data.occasion ? `Ocasión: ${data.occasion}` : "",
+      data.gift_message ? `Mensaje para la tarjeta: "${data.gift_message}"` : "",
+      `Quien envía: ${data.customer.name} · Tel. ${data.customer.phone}`,
+    ].filter(Boolean).join("\n");
     return { ok: true, orderUrl, whatsappUrl: whatsappLink(s.whatsapp.number, msg) ?? undefined, number: order.number };
   }
 

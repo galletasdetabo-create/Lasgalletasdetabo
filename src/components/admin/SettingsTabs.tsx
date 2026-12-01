@@ -72,10 +72,11 @@ export function SettingsTabs({ tab, settings: s, isAdmin }: { tab: string; setti
           {(v, set) => (
             <div className="grid gap-5">
               <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Redacta estos textos con asesoría legal (Ley 1581 de 2012 de protección de datos y Estatuto del Consumidor). Las páginas vacías no se enlazan en el sitio.</p>
+              <TextField label="Políticas del servicio" value={v.service} onChange={(x) => set("service", x)} textarea rows={8} max={30000} help="Si lo dejas vacío, se muestra el texto de referencia del sitio." />
               <TextField label="Política de privacidad y tratamiento de datos" value={v.privacy} onChange={(x) => set("privacy", x)} textarea rows={8} max={30000} />
               <TextField label="Términos y condiciones" value={v.terms} onChange={(x) => set("terms", x)} textarea rows={8} max={30000} />
               <TextField label="Envíos y entregas" value={v.shipping} onChange={(x) => set("shipping", x)} textarea rows={6} max={30000} />
-              <TextField label="Cambios y devoluciones" value={v.returns} onChange={(x) => set("returns", x)} textarea rows={6} max={30000} />
+              <TextField label="Devoluciones y reembolsos" value={v.returns} onChange={(x) => set("returns", x)} textarea rows={6} max={30000} help="Si lo dejas vacío, se muestra el texto de referencia de devolución y reembolso." />
             </div>
           )}
         </SettingsForm>

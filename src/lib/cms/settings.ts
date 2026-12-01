@@ -60,6 +60,7 @@ export interface LegalSettings {
   privacy: string;
   shipping: string;
   returns: string;
+  service: string;
 }
 
 export interface CommerceSettings {
@@ -93,12 +94,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     logo_alt_id: null,
     favicon_id: null,
     colors: {
-      cream: "#FFF5ED",
-      blush: "#F8D8D7",
-      rose: "#EBA9A8",
-      rose_deep: "#C97D78",
-      chocolate: "#6A4437",
-      gold: "#D9B477",
+      cream: "#FFF8F1",
+      blush: "#F4DCC9",
+      rose: "#F9C9A5",
+      rose_deep: "#C4560A",
+      chocolate: "#663D26",
+      gold: "#F47B20",
     },
     font_pair: "moderna",
   },
@@ -113,7 +114,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     og_image_id: null,
   },
   footer: { text: "Repostería artesanal hecha en casa, con ingredientes cuidados y mucho cariño.", copyright: "" },
-  legal: { terms: "", privacy: "", shipping: "", returns: "" },
+  legal: { terms: "", privacy: "", shipping: "", returns: "", service: "" },
   commerce: {
     transfer_instructions: "",
     checkout_note: "",

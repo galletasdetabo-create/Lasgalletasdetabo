@@ -21,20 +21,21 @@ test.describe("Móvil", () => {
     await page.getByRole("button", { name: "Abrir menú" }).tap();
     const menu = page.getByRole("navigation", { name: "Menú móvil" });
     await expect(menu).toBeVisible();
-    await menu.getByRole("button", { name: "Ver categorías de Tienda" }).tap();
-    await menu.getByRole("link", { name: "Alfajores artesanales" }).tap();
+    await menu.getByRole("link", { name: "Productos" }).tap();
+    await page.waitForURL("**/tienda");
+    await page.getByRole("navigation", { name: "Categorías" }).getByRole("link", { name: "Alfajores artesanales" }).tap();
     await page.waitForURL("**/tienda/alfajores-artesanales");
     await page.getByRole("link", { name: /Alfajores de maicena con dulce de leche/ }).first().tap();
-    await page.getByRole("button", { name: "Agregar al carrito" }).tap();
+    await page.getByRole("button", { name: "Agregar al carrito" }).first().tap();
     const drawer = page.getByRole("dialog", { name: "Carrito de compras" });
     await expect(drawer).toBeVisible();
     const box = await drawer.boundingBox();
     expect(box!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
-    await drawer.getByRole("link", { name: "Pagar" }).tap();
+    await drawer.getByRole("link", { name: "Hacer mi pedido" }).tap();
     await page.waitForURL("**/checkout");
-    await expect(page.getByLabel("Nombre completo")).toBeVisible();
+    await expect(page.getByLabel(/Nombre de quien env.a/)).toBeVisible();
     // Campos con tamaño táctil y fuente de 16px (evita zoom en iOS)
-    const fs = await page.getByLabel("Nombre completo").evaluate((el) => getComputedStyle(el).fontSize);
+    const fs = await page.getByLabel(/Nombre de quien env.a/).evaluate((el) => getComputedStyle(el).fontSize);
     expect(parseFloat(fs)).toBeGreaterThanOrEqual(16);
     await page.evaluate(() => localStorage.removeItem("lgt-cart-v1"));
   });

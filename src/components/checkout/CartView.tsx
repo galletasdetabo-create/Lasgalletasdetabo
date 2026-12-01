@@ -90,7 +90,7 @@ export function CartView() {
           <div className="flex justify-between border-t border-line pt-4 text-base"><dt className="font-semibold">Total estimado</dt><dd className="text-xl font-semibold">{quote ? formatCOP(quote.subtotal - quote.discount) : "…"}</dd></div>
         </dl>
         <Link href="/checkout" className={`btn mt-7 w-full ${quote?.hasErrors ? "pointer-events-none opacity-50" : ""}`} aria-disabled={quote?.hasErrors || undefined}>
-          Finalizar compra <Icon name="arrowRight" size={16} />
+          Hacer mi pedido <Icon name="arrowRight" size={16} />
         </Link>
         {quote?.hasErrors ? <p className="mt-3 text-xs text-rose-deep">Corrige los productos marcados para continuar.</p> : null}
         <p className="mt-4 flex items-center justify-center gap-2 text-xs text-ink-muted"><Icon name="lock" size={14} /> Precios verificados por la tienda</p>

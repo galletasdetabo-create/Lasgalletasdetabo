@@ -9,19 +9,22 @@ async function checkoutWithPse(page: Page, email: string) {
   await page.goto("/producto/alfajores-de-maicena-con-dulce-de-leche");
   await page.getByRole("button", { name: "Agregar al carrito" }).click();
   await page.goto("/checkout");
-  await page.getByLabel("Nombre completo").fill("Carlos Gómez Ruiz");
-  await page.getByLabel("Teléfono / WhatsApp").fill("3105556677");
+  await page.getByLabel(/Nombre de quien env.a/).fill("Carlos Gómez Ruiz");
+  await page.getByLabel("Teléfono de contacto / WhatsApp").fill("3105556677");
   await page.getByLabel("Correo electrónico").fill(email);
+  await page.getByLabel("Nombre de la persona a sorprender").fill("Sofía Rodríguez");
+  await page.getByLabel("Teléfono de entrega").fill("3205556677");
   await page.getByRole("radio", { name: /PSE · Mercado Pago/ }).check();
   await page.getByRole("radio", { name: /Domicilio/ }).check();
   await page.getByLabel("Dirección de entrega").fill("Carrera 7 # 45-10");
   await page.getByLabel("Ciudad").fill("Bogotá");
   await page.getByLabel("Barrio").fill("Chapinero");
-  await page.getByLabel("Fecha deseada de entrega").fill(futureDate(6));
+  await page.getByLabel("Fecha de entrega").fill(futureDate(6));
+  await page.getByLabel("Horario de entrega (jornada)").selectOption({ index: 1 });
   await page.getByLabel("Número de documento").fill("1020304050");
   await expect(page.getByLabel("Banco", { exact: true }).locator("option", { hasText: "Banco de prueba (simulador)" })).toHaveCount(1);
   await page.getByLabel("Banco", { exact: true }).selectOption("1051");
-  await page.getByRole("checkbox", { name: /Autorizo/ }).check();
+  await page.getByRole("checkbox", { name: /Acepto las pol.ticas/i }).check();
   await page.getByRole("button", { name: "Pagar con PSE" }).click();
   await page.waitForURL(`${SIM}/banco/**`);
 }

@@ -5,9 +5,9 @@ test.describe("Tienda pública", () => {
   test("la página de inicio muestra todas las secciones sin errores", async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Momentos especiales" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Crea tu detalle" })).toBeVisible();
-    for (const h of ["Nuestra historia", "Dos formas de celebrar", "Los detalles más pedidos", "Galería", "Cómo pedir", "Pura delicia", "Tradición", "Galletas personalizadas"]) {
+    await expect(page.getByRole("heading", { level: 1, name: "Detalles dulces para cada ocasión" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver productos" }).first()).toBeVisible();
+    for (const h of ["Nuestros productos", "Celebra cada ocasión", "Pide en cuatro pasos", "Arma tu pedido personalizado"]) {
       await expect(page.getByRole("heading", { name: h }).first()).toBeAttached();
     }
     // Las imágenes cargan (ninguna rota)
@@ -46,7 +46,7 @@ test.describe("Tienda pública", () => {
 
   test("catálogo: categorías, búsqueda y orden", async ({ page }) => {
     await page.goto("/tienda");
-    await expect(page.getByRole("heading", { level: 1, name: "Tienda" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Productos" })).toBeVisible();
     await page.getByRole("navigation", { name: "Categorías" }).getByRole("link", { name: /Alfajores artesanales/ }).click();
     await page.waitForURL("**/tienda/alfajores-artesanales");
     await expect(page.getByRole("heading", { level: 1, name: "Alfajores artesanales" })).toBeVisible();

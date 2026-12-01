@@ -5,7 +5,6 @@ import { RichText } from "@/components/ui/RichText";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { FaqJsonLd } from "@/components/seo/JsonLd";
-import { HeroSlides, type HeroSlide } from "./HeroSlides";
 import { QuoteSlider } from "./QuoteSlider";
 import { ParallaxBand } from "./ParallaxBand";
 import { TraditionTimeline } from "./TraditionTimeline";
@@ -49,40 +48,86 @@ const PAD = "py-[70px] md:py-[100px]";
 /* ---------------------------------------------------------------- Portada */
 function Hero({ s, ctx }: { s: Section; ctx: Ctx }) {
   const c = s.content;
-  const mk = (x: C): HeroSlide => {
-    const ctas = [
-      { label: str(x, "cta_primary_label") || str(c, "cta_primary_label"), href: resolveHref(str(x, "cta_primary_href") || str(c, "cta_primary_href"), ctx) ?? "", kind: "solid" as const },
-      { label: str(x, "cta_secondary_label") || str(c, "cta_secondary_label"), href: resolveHref(str(x, "cta_secondary_href") || str(c, "cta_secondary_href"), ctx) ?? "", kind: "outline" as const },
-    ].filter((b) => b.label && b.href);
-    return { bg: img(ctx, x.bg), image: img(ctx, x.image), eyebrow: str(x, "eyebrow") || str(c, "eyebrow"), title: str(x, "title") || str(c, "title"), text: str(x, "text") || str(c, "subtitle"), ctas };
-  };
-  let slides = list(c, "slides").map(mk).filter((x) => x.title);
-  if (!slides.length && str(c, "title")) slides = [mk({})];
-  if (!slides.length) return null;
-  return <HeroSlides slides={slides} />;
+  const x: C = list(c, "slides")[0] ?? c;
+  const title = str(x, "title") || str(c, "title");
+  if (!title) return null;
+  const image = img(ctx, x.image);
+  const bg = img(ctx, x.bg);
+  const eyebrow = str(x, "eyebrow") || str(c, "eyebrow");
+  const text = str(x, "text") || str(c, "subtitle");
+  const primary = { label: str(x, "cta_primary_label") || str(c, "cta_primary_label"), href: str(x, "cta_primary_href") || str(c, "cta_primary_href") };
+  const secondary = { label: str(x, "cta_secondary_label") || str(c, "cta_secondary_label"), href: str(x, "cta_secondary_href") || str(c, "cta_secondary_href") };
+  return (
+    <section className="hero-split" aria-label="Portada">
+      <div className="container-site hero-split-grid">
+        <div className="hero-anim">
+          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : <span />}
+          <h1 className="mt-3">{title}</h1>
+          <span className="sep sep-left mt-6" aria-hidden="true" />
+          {text ? <p className="it-lg mt-6 max-w-[520px]">{text}</p> : <span />}
+          <div className="mt-8 flex flex-wrap gap-3">
+            {primary.label && primary.href ? <Cta label={primary.label} href={primary.href} ctx={ctx} variant="btn" /> : null}
+            {secondary.label && secondary.href && resolveHref(secondary.href, ctx) ? <Cta label={secondary.label} href={secondary.href} ctx={ctx} variant="btn btn-outline" /> : null}
+          </div>
+        </div>
+        <div className="hero-frame">
+          {bg ? <Picture image={bg} sizes="(min-width:900px) 48vw, 100vw" quality={75} preload className="object-cover" /> : null}
+          {image && bg ? (
+            <div className="hero-frame-art">
+              <Picture image={image} sizes="(min-width:900px) 44vw, 90vw" quality={85} preload className="object-contain [filter:drop-shadow(0_22px_22px_rgba(60,40,20,0.18))]" />
+            </div>
+          ) : image ? (
+            <Picture image={image} sizes="(min-width:900px) 48vw, 100vw" quality={80} preload className="object-cover" />
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 /* ---------------------------------------------------------------- Categorías (tarjetas con READ MORE) */
 function Categories({ s, ctx }: { s: Section; ctx: Ctx }) {
   const c = s.content;
   const items = list(c, "items");
+  if (!items.length) return null;
+  if (s.variant === "cards") {
+    return (
+      <section className={`${PAD} band-white`}>
+        <div className="container-site">
+          <SectionHeading eyebrow={str(c, "eyebrow")} title={str(c, "title")} intro={str(c, "intro")} />
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((it, i) => {
+              const href = resolveHref(str(it, "href"), ctx) ?? "/tienda";
+              return (
+                <Link key={i} href={href} className="occ-card group">
+                  <Picture image={img(ctx, it.image)} sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 100vw" quality={75} className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                  <div className="occ-body">
+                    <h3 className="!text-[24px]">{str(it, "title")}</h3>
+                    {str(it, "text") ? <p className="mt-1 text-[14.5px] leading-snug text-white/90">{str(it, "text")}</p> : null}
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold">{str(it, "link_label") || "Ver más"} <Icon name="arrowRight" size={15} /></span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
-    <section className={`container-site ${PAD}`}>
-      <SectionHeading eyebrow={str(c, "eyebrow")} title={str(c, "title")} intro={str(c, "intro")} />
-      <div className="mx-auto mt-[45px] flex max-w-[750px] flex-wrap justify-center gap-y-[60px]">
-        {items.map((it, i) => {
-          const href = resolveHref(str(it, "href"), ctx) ?? "/tienda";
-          return (
-            <Link key={i} href={href} className="group block w-1/2 px-2 text-center md:w-1/3">
-              <div className="relative mx-auto h-[110px] w-[130px]">
-                <Picture image={img(ctx, it.image)} sizes="130px" quality={85} className="object-contain [filter:drop-shadow(0_9px_6px_rgba(0,0,0,0.16))] transition-transform duration-[800ms] ease-out group-hover:scale-105" />
-              </div>
-              <h3 className="mt-[17px] !font-sans !text-[13px] !font-semibold !leading-[1.4] !tracking-[0.1em]">{str(it, "title")}</h3>
-              {str(it, "text") ? <p className="it mt-[3px] !text-[16px] !leading-[20px]">{str(it, "text")}</p> : null}
-              <span className="it mt-[2px] block !text-[16px] !leading-[20px] transition-colors group-hover:text-gold-deep">{str(it, "link_label") || "Ver más"}</span>
-            </Link>
-          );
-        })}
+    <section className="strip" aria-label={str(c, "title") || "Categorías"}>
+      <div className="container-site">
+        <div className="strip-card">
+          {items.slice(0, 4).map((it, i) => {
+            const href = resolveHref(str(it, "href"), ctx) ?? "/tienda";
+            return (
+              <Link key={i} href={href} className="strip-item">
+                <span className="strip-thumb"><Picture image={img(ctx, it.image)} sizes="76px" quality={75} className="object-cover" /></span>
+                <span>{str(it, "title")}</span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
@@ -102,7 +147,7 @@ async function FeaturedProducts({ s, ctx }: { s: Section; ctx: Ctx }) {
   list_ = list_.slice(0, limit);
   if (!list_.length) return null;
   return (
-    <section className={PAD}>
+    <section className={`${PAD} band-white`}>
       <div className="container-site">
         <SectionHeading eyebrow={str(c, "eyebrow")} title={str(c, "title")} intro={str(c, "intro")} />
         {s.variant === "carousel" ? (
@@ -112,7 +157,7 @@ async function FeaturedProducts({ s, ctx }: { s: Section; ctx: Ctx }) {
             ))}
           </div>
         ) : (
-          <div className="mt-14 grid grid-cols-1 gap-x-[30px] gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {list_.map((p, i) => <ProductCard key={p.id} product={p} index={i} sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 100vw" />)}
           </div>
         )}
@@ -288,19 +333,19 @@ function Steps({ s, ctx }: { s: Section; ctx: Ctx }) {
   const c = s.content;
   const items = list(c, "items");
   return (
-    <section className={PAD}>
+    <section className={`${PAD} band-cream`}>
       <div className="container-site">
         <SectionHeading eyebrow={str(c, "eyebrow")} title={str(c, "title")} intro={str(c, "intro")} />
-        <ol className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((it, i) => (
-            <li key={i} className="relative border border-line bg-white/80 px-7 pb-10 pt-9 text-center" data-reveal style={{ ["--reveal-delay" as string]: i * 110 }}>
-              <h3 className="font-script !text-[40px] !font-normal !normal-case !tracking-normal text-gold-ink">{str(it, "title")}</h3>
-              <p className="it mt-1 !text-[38px] text-ink" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>
-              <p className="it mt-4 !text-[18px] !leading-[1.7]">{str(it, "text")}</p>
+            <li key={i} className="step-card">
+              <span className="step-num" aria-hidden="true">{i + 1}</span>
+              <h3 className="mt-4 !text-[21px]">{str(it, "title")}</h3>
+              <p className="it mt-2">{str(it, "text")}</p>
             </li>
           ))}
         </ol>
-        {str(c, "cta_label") ? <div className="mt-14 text-center" data-reveal><Cta label={str(c, "cta_label")} href={str(c, "cta_href")} ctx={ctx} /></div> : null}
+        {str(c, "cta_label") ? <div className="mt-12 text-center"><Cta label={str(c, "cta_label")} href={str(c, "cta_href")} ctx={ctx} variant="btn" /></div> : null}
       </div>
     </section>
   );
@@ -348,20 +393,26 @@ function Instagram({ s, ctx }: { s: Section; ctx: Ctx }) {
 function WhatsAppCta({ s, ctx }: { s: Section; ctx: Ctx }) {
   const c = s.content;
   const w = ctx.settings.whatsapp;
-  const href = w.enabled ? whatsappLink(w.number, str(c, "message") || w.default_message) : null;
-  if (!href) return null; // sin número configurado no se muestra
+  const wa = w.enabled ? whatsappLink(w.number, str(c, "message") || w.default_message) : null;
   const image = img(ctx, c.image);
+  // Sin número de WhatsApp configurado, la banda invita a escribir desde la página de contacto.
+  const href = wa ?? "/contacto";
+  const label = wa ? str(c, "button_label") || "Cotiza por WhatsApp" : "Escríbenos";
+  const btn = wa ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-outline bg-white/70"><Icon name="whatsapp" size={18} /> {label}</a>
+  ) : (
+    <Link href={href} className="btn btn-outline bg-white/70">{label}</Link>
+  );
   return (
-    <section className="container-site py-[50px]">
-      <div className="grid items-stretch border border-line bg-white/70 md:grid-cols-2" data-reveal>
-        <div className="relative hidden min-h-[320px] md:block"><Picture image={image} sizes="45vw" className="object-cover" /></div>
-        <div className="flex flex-col items-center justify-center px-8 py-14 text-center md:px-14">
+    <section className="container-site py-[40px]">
+      <div className="promo grid items-center gap-6 p-8 md:grid-cols-[1.3fr_1fr] md:p-12">
+        <div className="relative z-10">
           {str(c, "eyebrow") ? <p className="eyebrow">{str(c, "eyebrow")}</p> : null}
-          <h3 className="mt-1 !text-[30px] md:!text-[36px]">{str(c, "title")}</h3>
-          <span className="sep mt-5" aria-hidden="true" />
-          {str(c, "text") ? <p className="it mt-6 max-w-[440px]">{str(c, "text")}</p> : null}
-          <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-8"><Icon name="whatsapp" size={17} /> {str(c, "button_label") || "Escribir por WhatsApp"}</a>
+          <h2 className="mt-2 !text-[clamp(26px,3vw,36px)]">{str(c, "title")}</h2>
+          {str(c, "text") ? <p className="it-lg mt-3 max-w-[520px]">{str(c, "text")}</p> : null}
         </div>
+        <div className="relative z-10 md:justify-self-end">{btn}</div>
+        {image ? <div className="promo-art hidden md:block"><Picture image={image} sizes="380px" quality={80} className="object-contain" /></div> : null}
       </div>
     </section>
   );

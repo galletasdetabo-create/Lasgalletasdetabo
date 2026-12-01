@@ -58,3 +58,4 @@ npm run test:e2e
 | [docs/06-despliegue.md](docs/06-despliegue.md) | Despliegue a producción y lista de pendientes |
 | [docs/07-creditos-imagenes.md](docs/07-creditos-imagenes.md) | Fuente, autor y licencia de cada fotografía de stock |
 | [docs/08-puesta-en-produccion.md](docs/08-puesta-en-produccion.md) | Pasos para publicar en lasgalletasdetabo.com |
+| [docs/09-rediseno-2026.md](docs/09-rediseno-2026.md) | Rediseño de marca, flujo de pedido, políticas y CRM |

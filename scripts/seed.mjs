@@ -7,7 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { homeSections } from "./home-content.mjs";
+import { homeSections, occasionSections } from "./home-content.mjs";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
@@ -127,7 +127,7 @@ async function seedSettings(ids) {
       keywords: "galletas personalizadas, galletas decoradas, alfajores artesanales, galletas para cumpleaños, galletas para eventos, regalos dulces",
       og_image_id: ids["galletas-corazon-glaseado-rosa"] ?? null } },
     { key: "footer", is_public: true, admin_only: false, value: { text: "Repostería artesanal hecha en casa: galletas personalizadas y alfajores para tus momentos especiales.", copyright: "" } },
-    { key: "legal", is_public: true, admin_only: false, value: { terms: "", privacy: "", shipping: "", returns: "" } },
+    { key: "legal", is_public: true, admin_only: false, value: { terms: "", privacy: "", shipping: "", returns: "", service: "" } },
     { key: "commerce", is_public: true, admin_only: false, value: {
       transfer_instructions: "", checkout_note: "",
       notice_enabled: true, notice_text: "Tienda en configuración: precios y fotografías son de referencia (datos de prueba)." } },
@@ -340,7 +340,7 @@ function contactSections() {
 }
 
 async function seedSections(ids) {
-  const pages = { home: homeSections(ids), nosotros: aboutSections(ids), "preguntas-frecuentes": faqSections(), contacto: contactSections() };
+  const pages = { home: homeSections(ids), ocasiones: occasionSections(ids), nosotros: aboutSections(ids), "preguntas-frecuentes": faqSections(), contacto: contactSections() };
   for (const [page, sections] of Object.entries(pages)) {
     const existing = must(await db.from("page_sections").select("id").eq("page", page).limit(1), "sections lookup");
     if (existing.length) continue;

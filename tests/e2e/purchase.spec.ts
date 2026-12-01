@@ -59,22 +59,25 @@ test.describe("Compra completa (transferencia)", () => {
     await expect(page.getByRole("link", { name: "Caja degustación de galletas" })).toHaveCount(0);
 
     // 4) Checkout
-    await page.getByRole("link", { name: /Finalizar compra/ }).click();
+    await page.getByRole("link", { name: /Hacer mi pedido/ }).click();
     await page.waitForURL("**/checkout");
-    await page.getByLabel("Nombre completo").fill("Ana María Pérez");
-    await page.getByLabel("Teléfono / WhatsApp").fill("300 123 4567");
+    await page.getByLabel(/Nombre de quien env.a/).fill("Ana María Pérez");
+    await page.getByLabel("Teléfono de contacto / WhatsApp").fill("300 123 4567");
     await page.getByLabel("Correo electrónico").fill(email);
+    await page.getByLabel("Nombre de la persona a sorprender").fill("Sofía Pérez");
+    await page.getByLabel("Teléfono de entrega").fill("3201234567");
     await page.getByRole("radio", { name: /Domicilio/ }).check();
     await page.getByLabel("Dirección de entrega").fill("Calle 10 # 20-30 apto 401");
     await page.getByLabel("Ciudad").fill("Medellín");
     await page.getByLabel("Barrio").fill("Laureles");
-    await expect(page.getByLabel("Fecha deseada de entrega")).toHaveValue(futureDate(12)); // tomada del producto
+    await expect(page.getByLabel("Fecha de entrega")).toHaveValue(futureDate(12)); // tomada del producto
+    await page.getByLabel("Horario de entrega (jornada)").selectOption({ index: 1 });
     await page.getByLabel(/Observaciones del pedido/).fill("Entregar en portería");
     await page.getByRole("radio", { name: /Transferencia o pago coordinado/ }).check();
     await expect(page.getByText("$ 104.000").filter({ visible: true }).last()).toBeVisible();
     await page.getByRole("button", { name: "Confirmar pedido" }).click();
     await expect(page.getByText("Debes aceptar para continuar")).toBeVisible();
-    await page.getByRole("checkbox", { name: /Autorizo el tratamiento/ }).check();
+    await page.getByRole("checkbox", { name: /Acepto las pol.ticas/i }).check();
     await page.getByRole("button", { name: "Confirmar pedido" }).click();
 
     // 5) Confirmación
@@ -92,6 +95,9 @@ test.describe("Compra completa (transferencia)", () => {
     expect(order.status).toBe("pendiente");
     expect(order.payment_method).toBe("transferencia");
     expect(order.neighborhood).toBe("Laureles");
+    expect(order.recipient_name).toBe("Sofía Pérez");
+    expect(order.recipient_phone).toBe("3201234567");
+    expect(order.delivery_slot).not.toBe("");
     expect(order.desired_date).toBe(futureDate(12));
     expect(order.items).toHaveLength(2);
     const cookie = order.items.find((i: { product_name: string }) => i.product_name.startsWith("Galletas"));
@@ -111,13 +117,16 @@ test.describe("Compra completa (transferencia)", () => {
     await page.goto("/producto/caja-degustacion-de-galletas");
     await page.getByRole("button", { name: "Agregar al carrito" }).click();
     await page.goto("/checkout");
-    await page.getByLabel("Nombre completo").fill("Prueba Fecha");
-    await page.getByLabel("Teléfono / WhatsApp").fill("3001112233");
+    await page.getByLabel(/Nombre de quien env.a/).fill("Prueba Fecha");
+    await page.getByLabel("Teléfono de contacto / WhatsApp").fill("3001112233");
     await page.getByLabel("Correo electrónico").fill(`fecha.${Date.now()}@example.com`);
+    await page.getByLabel("Nombre de la persona a sorprender").fill("Destinatario Prueba");
+    await page.getByLabel("Teléfono de entrega").fill("3201112233");
     await page.getByRole("radio", { name: /Recoger el pedido/ }).check();
-    await page.getByLabel("Fecha deseada de entrega").fill(futureDate(0));
+    await page.getByLabel("Fecha de entrega").fill(futureDate(0));
+    await page.getByLabel("Horario de entrega (jornada)").selectOption({ index: 1 });
     await page.getByRole("radio", { name: /Transferencia/ }).check();
-    await page.getByRole("checkbox", { name: /Autorizo/ }).check();
+    await page.getByRole("checkbox", { name: /Acepto las pol.ticas/i }).check();
     await page.getByRole("button", { name: "Confirmar pedido" }).click();
     await expect(page.getByText(/La fecha más cercana posible es/).first()).toBeVisible();
     await page.evaluate(() => localStorage.removeItem("lgt-cart-v1"));

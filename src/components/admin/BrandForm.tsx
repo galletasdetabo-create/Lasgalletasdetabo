@@ -4,12 +4,12 @@ import { MediaField } from "./MediaPicker";
 import { DEFAULT_SETTINGS, type BrandSettings } from "@/lib/cms/settings";
 
 const COLOR_LABELS: Record<keyof BrandSettings["colors"], string> = {
-  cream: "Crema (tarjetas y detalles)",
-  blush: "Rosa pastel (detalles)",
-  rose: "Rosa empolvado (acentos)",
-  rose_deep: "Rosa acentuado (enlaces y estados)",
-  chocolate: "Chocolate (textos y botones)",
-  gold: "Dorado suave (líneas e iconos)",
+  cream: "Crema (fondo de la página)",
+  blush: "Durazno (fondos suaves y tarjetas)",
+  rose: "Durazno intenso (detalles)",
+  rose_deep: "Naranja oscuro (enlaces y estados)",
+  chocolate: "Chocolate (textos)",
+  gold: "Naranja (botones y acentos)",
 };
 
 export function BrandForm({ initial }: { initial: BrandSettings }) {
@@ -43,8 +43,8 @@ export function BrandForm({ initial }: { initial: BrandSettings }) {
             <p className="field-label">Tipografías</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {([
-                ["moderna", "Moderna", "Playfair Display + Manrope"],
-                ["clasica", "Clásica", "Cormorant Garamond + DM Sans"],
+                ["moderna", "Elegante (recomendada)", "Playfair Display + Manrope"],
+                ["clasica", "Clásica", "Cormorant Garamond + Montserrat"],
               ] as const).map(([val, label, desc]) => (
                 <label key={val} className={`cursor-pointer rounded-xl p-4 ring-1 ${v.font_pair === val ? "bg-cream ring-chocolate" : "ring-line"}`}>
                   <input type="radio" name="font_pair" value={val} checked={v.font_pair === val} onChange={() => set("font_pair", val)} className="sr-only" />
