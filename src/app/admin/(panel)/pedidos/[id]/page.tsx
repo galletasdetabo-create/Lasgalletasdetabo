@@ -31,7 +31,7 @@ export default async function OrderDetailPage(props: PageProps<"/admin/pedidos/[
   }
   const { data: productFields } = await db.from("products").select("id, customization_fields").in("id", order.items.map((i) => i.product_id).filter(Boolean) as string[]);
   const labelOf = (productId: string | null, key: string) =>
-    (productFields?.find((p) => p.id === productId)?.customization_fields as { key: string; label: string }[] | undefined)?.find((f) => f.key === key)?.label ?? key;
+    (productFields?.find((p) => p.id === productId)?.customization_fields as { key: string; label: string }[] | undefined)?.find((f) => f.key === key)?.label ?? (key === "adicional" ? "Adicional / cotizar aparte" : key);
 
   return (
     <>

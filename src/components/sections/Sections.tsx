@@ -70,16 +70,14 @@ function Hero({ s, ctx }: { s: Section; ctx: Ctx }) {
             {secondary.label && secondary.href && resolveHref(secondary.href, ctx) ? <Cta label={secondary.label} href={secondary.href} ctx={ctx} variant="btn btn-outline" /> : null}
           </div>
         </div>
-        <div className="hero-frame">
-          {bg ? <Picture image={bg} sizes="(min-width:900px) 48vw, 100vw" quality={75} preload className="object-cover" /> : null}
-          {image && bg ? (
-            <div className="hero-frame-art">
-              <Picture image={image} sizes="(min-width:900px) 44vw, 90vw" quality={85} preload className="object-contain [filter:drop-shadow(0_22px_22px_rgba(60,40,20,0.18))]" />
-            </div>
-          ) : image ? (
-            <Picture image={image} sizes="(min-width:900px) 48vw, 100vw" quality={80} preload className="object-cover" />
-          ) : null}
-        </div>
+        {bg ? (
+          <div className="hero-frame">
+            <Picture image={bg} sizes="(min-width:900px) 48vw, 100vw" quality={75} preload className="object-cover" />
+            {image ? <div className="hero-frame-art"><Picture image={image} sizes="(min-width:900px) 44vw, 90vw" quality={85} preload className="object-contain [filter:drop-shadow(0_22px_22px_rgba(60,40,20,0.18))]" /></div> : null}
+          </div>
+        ) : image ? (
+          <div className="hero-photo"><Picture image={image} sizes="(min-width:900px) 60vw, 100vw" quality={82} preload className="object-cover" /></div>
+        ) : null}
       </div>
     </section>
   );
@@ -122,8 +120,8 @@ function Categories({ s, ctx }: { s: Section; ctx: Ctx }) {
             const href = resolveHref(str(it, "href"), ctx) ?? "/tienda";
             return (
               <Link key={i} href={href} className="strip-item">
-                <span className="strip-thumb"><Picture image={img(ctx, it.image)} sizes="76px" quality={75} className="object-cover" /></span>
-                <span>{str(it, "title")}</span>
+                <span className="strip-art"><Picture image={img(ctx, it.image)} sizes="(min-width:768px) 22vw, 44vw" quality={85} className="object-contain" /></span>
+                <span className="sr-only">{str(it, "title")}</span>
               </Link>
             );
           })}

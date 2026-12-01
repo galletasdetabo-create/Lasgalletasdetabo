@@ -30,7 +30,7 @@ export interface Quote {
 export function validateCustomization(product: Product, values: Record<string, string>): string | null {
   const fields = product.customization_fields ?? [];
   const known = new Set(fields.map((f) => f.key));
-  for (const k of Object.keys(values)) if (!known.has(k)) return "Personalización no válida.";
+  for (const k of Object.keys(values)) if (k !== "adicional" && !known.has(k)) return "Personalización no válida.";
   for (const f of fields) {
     if (f.type === "image") continue;
     const v = (values[f.key] ?? "").trim();

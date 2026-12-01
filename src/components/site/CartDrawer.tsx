@@ -59,13 +59,13 @@ export default function CartDrawer() {
               aria-modal="true"
               aria-label="Carrito de compras"
               tabIndex={-1}
-              className="marble-soft absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col shadow-[-30px_0_80px_-40px_rgba(106,68,55,0.5)] outline-none"
+              className="bg-cream absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col shadow-[-30px_0_80px_-40px_rgba(106,68,55,0.5)] outline-none"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.6, ease: [0.77, 0, 0.175, 1] }}
             >
-              <div className="flex items-center justify-between border-b border-line px-6 py-5">
+              <div className="flex items-center justify-between border-b border-blush px-5 py-4">
                 <div>
                   <p className="eyebrow text-[1.4rem]">Tu pedido</p>
                   <h2 className="font-serif text-2xl">Carrito</h2>
@@ -84,7 +84,7 @@ export default function CartDrawer() {
                 </div>
               ) : (
                 <>
-                  <ul className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+                  <ul className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
                     {items.map((it, i) => (
                       <m.li
                         key={it.id}
@@ -95,12 +95,12 @@ export default function CartDrawer() {
                         transition={{ duration: 0.5, ease, delay: 0.15 + i * 0.05 }}
                         className="flex gap-4"
                       >
-                        <Link href={`/producto/${it.slug}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-mist" onClick={() => cart.close()}>
+                        <Link href={`/producto/${it.slug}`} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-blush" onClick={() => cart.close()}>
                           {it.image ? <Image src={it.image} alt={it.name} fill sizes="80px" className="object-cover" /> : null}
                         </Link>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-3">
-                            <Link href={`/producto/${it.slug}`} onClick={() => cart.close()} className="font-serif text-[1.05rem] leading-snug hover:text-rose-deep">{it.name}</Link>
+                            <Link href={`/producto/${it.slug}`} onClick={() => cart.close()} className="font-serif text-[1.05rem] font-semibold leading-snug text-chocolate hover:text-gold">{it.name}</Link>
                             <button type="button" onClick={() => cart.remove(it.id)} className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-cream hover:text-rose-deep" aria-label={`Eliminar ${it.name}`}>
                               <Icon name="trash" size={16} />
                             </button>
@@ -123,7 +123,7 @@ export default function CartDrawer() {
                       </m.li>
                     ))}
                   </ul>
-                  <div className="border-t border-line bg-white/80 px-6 py-5 backdrop-blur">
+                  <div className="border-t border-blush bg-white px-5 py-4 backdrop-blur">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-ink-soft">Subtotal estimado</span>
                       <span className="text-lg font-semibold">{formatCOP(subtotal)}</span>

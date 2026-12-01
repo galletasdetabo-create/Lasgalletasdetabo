@@ -803,4 +803,19 @@ html[data-fonts="clasica"] {
   /* ---------- Esquinas redondeadas permitidas en todo el sitio ---------- */
   .to-top { color: var(--brand-gold); }
   .preloader { display: none !important; }
+
+  /* Portada con foto a sangre y degradado, como la referencia */
+  .hero-photo { position: relative; aspect-ratio: 4 / 3; margin-inline: calc(var(--gutter, 20px) * -1); -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); }
+  @media (min-width: 900px) {
+    .hero-split-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); position: static; }
+    .hero-photo { position: absolute; top: 0; bottom: 0; right: 0; width: 58%; aspect-ratio: auto; margin: 0; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%); mask-image: linear-gradient(to right, transparent 0%, #000 38%); }
+    .hero-split-grid > div:first-child { position: relative; z-index: 2; }
+    .hero-split h1 { font-size: clamp(34px, 4.4vw, 58px); }
+  }
+  .hero-photo::after { content: ""; position: absolute; inset: auto 0 0 0; height: 34%; background: linear-gradient(to top, var(--brand-cream), transparent); pointer-events: none; }
+  .hero-split:has(.hero-photo)::before { display: none; }
+  .hero-split:has(.hero-photo) { background: var(--brand-cream); }
+  .strip-art { position: relative; display: block; width: 100%; max-width: 230px; aspect-ratio: 1 / 0.92; }
+  .strip-item { padding: 6px; }
+  .strip-card { padding: 14px 10px; }
 }

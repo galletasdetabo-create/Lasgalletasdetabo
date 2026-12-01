@@ -10,6 +10,7 @@ test.describe("Compra completa (transferencia)", () => {
     // 1) Galletas personalizadas con imagen de referencia
     await page.goto("/producto/galletas-personalizadas-a-tu-gusto");
     await page.getByRole("button", { name: "Mediana · 8 cm" }).click();
+    await page.getByText("Más detalles").click();
     await page.getByLabel(/Tipo de ocasión/).selectOption("Cumpleaños");
     await page.getByLabel(/Diseño solicitado/).fill("Corazones rosados con el nombre en dorado");
     await page.getByLabel(/Texto que debe llevar la galleta/).fill("Feliz día, Sofi");

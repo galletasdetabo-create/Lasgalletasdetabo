@@ -5,27 +5,27 @@ export function homeSections(ids) {
   return [
     { type: "hero", label: "Portada", variant: "split", content: {
       slides: [{
-        bg: img("hero-fondo-2"), image: img("hero-producto-2"),
-        eyebrow: "Repostería artesanal", title: "Detalles dulces para cada ocasión",
-        text: "Galletas, alfajores y detalles hechos con mucho amor, ideales para sorprender, celebrar y compartir.",
+        bg: null, image: img("tartaletas-fruta-portada"),
+        eyebrow: "Repostería artesanal", title: "Galletas, alfajores y detalles dulces para cada ocasión",
+        text: "Repostería artesanal, fresca y hecha con mucho amor, ideal para sorprender, celebrar y compartir.",
         cta_primary_label: "Ver productos", cta_primary_href: "/tienda",
-        cta_secondary_label: "Pedir por WhatsApp", cta_secondary_href: "whatsapp:",
+        cta_secondary_label: "Haz tu pedido por WhatsApp", cta_secondary_href: "whatsapp:",
       }] } },
     { type: "categories", label: "Franja de categorías", variant: "default", content: {
       title: "Categorías",
       items: [
-        { title: "Galletas decoradas", image: img("galleta-recorte"), href: "/tienda/galletas-personalizadas" },
-        { title: "Alfajores artesanales", image: img("alfajor-recorte"), href: "/tienda/alfajores-artesanales" },
-        { title: "Regalos y cajas", image: img("cajas-alfajores-surtidas"), href: "/tienda/cajas-regalo" },
-        { title: "Para toda ocasión", image: img("letra-m-globo-fucsia"), href: "/ocasiones" },
+        { title: "Galletas especiales", image: img("cat-galletas-especiales"), href: "/tienda/galletas-personalizadas" },
+        { title: "Alfajores artesanales", image: img("cat-alfajores-artesanales"), href: "/tienda/alfajores-artesanales" },
+        { title: "Desayunos, snacks y sorpresas", image: img("cat-desayunos-snacks-sorpresas"), href: "/tienda/cajas-regalo" },
+        { title: "Para todas las ocasiones", image: img("cat-para-toda-ocasion"), href: "/ocasiones" },
       ] } },
     { type: "featured_products", label: "Nuestros productos", variant: "grid", content: {
       eyebrow: "hechos a mano", title: "Nuestros productos",
       intro: "Elige tu favorito y agrégalo al carrito. Lo preparamos por encargo y coordinamos contigo la entrega.",
       source: "featured", limit: 6, cta_label: "Ver todos los productos", cta_href: "/tienda" } },
     { type: "whatsapp_cta", label: "Banda de cotización", variant: "default", content: {
-      eyebrow: "¿tienes una ocasión especial?", title: "Arma tu pedido personalizado",
-      text: "Cumpleaños, aniversarios, detalles sorpresa y más. Cuéntanos tu idea y la hacemos realidad.",
+      eyebrow: "", title: "¿Tienes una ocasión especial?",
+      text: "Cumpleaños, aniversarios, detalles sorpresa y más. ¡Arma tu pedido personalizado!",
       button_label: "Cotiza por WhatsApp", message: "¡Hola! Quiero cotizar un pedido personalizado en Las Galletas de Tabo.", image: img("plato-corazon") } },
     { type: "categories", label: "Ocasiones", variant: "cards", content: occasions(img, "Celebra cada ocasión", "para cada momento", "Encuentra el detalle ideal según lo que quieres celebrar.") },
     { type: "steps", label: "Cómo pedir", variant: "default", content: {
