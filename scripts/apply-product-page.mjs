@@ -121,3 +121,20 @@ for (const p of PRODUCTS) {
   if (p.variants.length) must(await db.from("product_variants").insert(p.variants.map(([name, options, price], sort) => ({ product_id: id, name, options, price, sort }))), "pv ins");
   console.log("✓", p.name, `(${imgs.length} fotos, ${p.groups.reduce((n, g) => n + g.options.length, 0)} opciones)`);
 }
+
+// El producto «Detalle de Día de la Madre» (fotos de la referencia visual) usa la misma estructura completa.
+const src = PRODUCTS[2];
+const madre = must(await db.from("products").select("id").eq("slug", "detalle-dia-de-la-madre-con-rosas").maybeSingle(), "madre");
+if (madre) {
+  must(await db.from("products").update({
+    badge_text: src.badge[0], badge_icon: src.badge[1], highlights: src.highlights, includes_title: "Incluye",
+    includes: src.includes.map((i) => ({ ...i, visible: true })), option_groups: src.groups, customization_fields: src.fields,
+  }).eq("id", madre.id), "madre upd");
+  // Las fotos del Día de la Madre también encabezan el desayuno sorpresa (como en la referencia).
+  const fotos = must(await db.from("product_images").select("media_id").eq("product_id", madre.id).order("sort"), "madre fotos").map((x) => x.media_id);
+  const des = must(await db.from("products").select("id").eq("slug", src.slug).single(), "des");
+  const box = ids["desayuno-sorpresa-caja"];
+  must(await db.from("product_images").delete().eq("product_id", des.id), "pi del");
+  must(await db.from("product_images").insert([...fotos, box].filter(Boolean).map((media_id, sort) => ({ product_id: des.id, media_id, sort }))), "pi ins");
+  console.log("✓ Detalle de Día de la Madre con la estructura completa");
+}

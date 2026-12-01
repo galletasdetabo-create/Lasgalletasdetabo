@@ -289,7 +289,7 @@ export function ProductForm({ product }: { product: Product }) {
 
       {optGroups.map((g) => {
         const n = g.options.filter((o) => picked.includes(o.key)).length;
-        const hasImages = g.options.some((o) => o.image);
+        const hasImages = g.options.some((o) => o.image) || (g.type === "multiple" && g.options.length >= 3);
         const err = errors[`grupo_${g.key}`];
         return (
           <section key={g.key} data-field={`grupo_${g.key}`} tabIndex={-1} className="rounded-[20px] border border-blush bg-blush/35 p-3 outline-none sm:p-3.5" aria-label={g.name}>
@@ -305,11 +305,19 @@ export function ProductForm({ product }: { product: Product }) {
                 return (
                   <li key={o.key}>
                     <button type="button" role={g.type === "single" ? "radio" : "checkbox"} aria-checked={on} disabled={full} onClick={() => toggle(g, o.key)}
-                      className={`relative flex h-full w-full ${hasImages ? "flex-col items-center gap-1 p-2 text-center" : "items-center justify-between gap-3 px-4 py-3 text-left"} rounded-2xl border-2 transition-colors disabled:opacity-45 ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"}`}>
-                      {hasImages ? <span className="relative block h-10 w-full sm:h-11">{o.image ? <Image src={o.image.url} alt="" fill sizes="96px" className="object-contain" /> : <Icon name="sparkle" size={26} className="mx-auto mt-2 text-gold" />}</span> : null}
-                      <span className={`${hasImages ? "absolute left-2 top-2" : "order-first"} flex h-5 w-5 shrink-0 items-center justify-center ${g.type === "single" ? "rounded-full" : "rounded-md"} border-2 ${on ? "border-gold bg-gold text-white" : "border-blush bg-white"}`}>{on ? <Icon name="check" size={13} strokeWidth={3} /> : null}</span>
-                      <span className="flex-1 font-sans text-[12.5px] font-semibold leading-tight text-chocolate sm:text-[13px]">{o.name}</span>
-                      {o.price > 0 ? <span className="font-sans text-[14px] font-extrabold text-gold-deep">+ {formatCOP(o.price)}</span> : null}
+                      className={`flex h-full w-full ${hasImages ? "flex-col items-stretch gap-1 p-2 text-left" : "items-center justify-between gap-3 px-4 py-3 text-left"} rounded-2xl border-2 transition-colors disabled:opacity-45 ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"}`}>
+                      {hasImages ? (
+                        <span className="relative mx-auto block h-11 w-full sm:h-12">
+                          {o.image ? <Image src={o.image.url} alt="" fill sizes="96px" className="object-contain" /> : (
+                            <span className="mx-auto flex h-full w-12 items-center justify-center rounded-full bg-gradient-to-br from-blush to-[#f9c9a5] font-serif text-[20px] font-bold text-gold-deep" aria-hidden="true">{o.name.trim().charAt(0).toUpperCase() || "+"}</span>
+                          )}
+                        </span>
+                      ) : null}
+                      <span className="flex items-start gap-1.5">
+                        <span className={`mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center ${g.type === "single" ? "rounded-full" : "rounded-[5px]"} border-2 ${on ? "border-gold bg-gold text-white" : "border-chocolate/40 bg-white"}`}>{on ? <Icon name="check" size={12} strokeWidth={3} /> : null}</span>
+                        <span className="flex-1 font-sans text-[12.5px] font-semibold leading-tight text-chocolate sm:text-[13px]">{o.name}</span>
+                      </span>
+                      {o.price > 0 ? <span className={`mt-auto whitespace-nowrap font-sans text-[12.5px] font-extrabold text-gold-deep sm:text-[13.5px] ${hasImages ? "pl-[24px] max-lg:pl-0 max-xl:pl-0" : ""}`}>+ {formatCOP(o.price)}</span> : null}
                     </button>
                   </li>
                 );
