@@ -2,8 +2,9 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { listMediaAction, uploadMediaAction, type MediaItem } from "@/app/admin/(panel)/medios/actions";
+import { listMediaAction, type MediaItem } from "@/app/admin/(panel)/medios/actions";
 import { adminBtn, adminBtnOutline } from "./ui";
+import { uploadImages } from "@/lib/admin/upload-client";
 
 // Lista compartida por todos los selectores de la página (una sola carga).
 let cache: MediaItem[] | null = null;
@@ -54,7 +55,7 @@ function PickerDialog({ onClose, onSelect, multiple = false, folder = "general" 
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
           <h2 className="font-serif text-xl">Elegir imagen</h2>
           <input className="field !min-h-10 flex-1" placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar imágenes" />
-          <button type="button" className={adminBtnOutline} onClick={() => fileRef.current?.click()} disabled={pending}><Icon name="upload" size={16} /> Subir</button>
+          <button type="button" className={adminBtnOutline} onClick={() => fileRef.current?.click()} disabled={pending}><Icon name="upload" size={16} /> {pending ? "Subiendo…" : "Subir"}</button>
           <input
             ref={fileRef}
             type="file"
@@ -64,15 +65,13 @@ function PickerDialog({ onClose, onSelect, multiple = false, folder = "general" 
             onChange={(e) => {
               const files = e.target.files;
               if (!files?.length) return;
-              const fd = new FormData();
-              [...files].forEach((f) => fd.append("files", f));
-              fd.append("folder", folder);
+              const list = [...files];
               setError(null);
               start(async () => {
-                const r = await uploadMediaAction(fd);
+                const r = await uploadImages(list, folder);
                 if (!r.ok) setError(r.error ?? "Error al subir");
                 await reload();
-                if (r.ids?.length) setSelected(multiple ? r.ids : [r.ids[0]]);
+                if (r.ids.length) setSelected(multiple ? r.ids : [r.ids[0]]);
               });
               e.target.value = "";
             }}

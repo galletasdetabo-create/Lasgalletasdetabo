@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { deleteMediaAction, mediaUsageAction, replaceMediaAction, updateMediaAction, uploadMediaAction, type MediaItem } from "@/app/admin/(panel)/medios/actions";
+import { deleteMediaAction, mediaUsageAction, replaceMediaAction, updateMediaAction, type MediaItem } from "@/app/admin/(panel)/medios/actions";
+import { uploadImages } from "@/lib/admin/upload-client";
 import { useMediaList } from "./MediaPicker";
 import { Badge, StockPhotoBadge, adminBtn, adminBtnDanger, adminBtnOutline } from "./ui";
 
@@ -45,12 +46,10 @@ export function MediaLibrary({ initialFolder }: { initialFolder: string }) {
             onChange={(e) => {
               const files = e.target.files;
               if (!files?.length) return;
-              const fd = new FormData();
-              [...files].forEach((f) => fd.append("files", f));
-              fd.append("folder", uploadFolder);
+              const list = [...files];
               start(async () => {
-                const r = await uploadMediaAction(fd);
-                setMsg(r.ok ? { ok: true, text: `${r.ids?.length} imagen(es) subida(s).` } : { ok: false, text: r.error ?? "Error" });
+                const r = await uploadImages(list, uploadFolder);
+                setMsg(r.ok ? { ok: true, text: `${r.ids.length} imagen(es) subida(s).` } : { ok: false, text: `${r.error ?? "Error"} (subidas: ${r.ids.length})` });
                 await reload();
               });
               e.target.value = "";
