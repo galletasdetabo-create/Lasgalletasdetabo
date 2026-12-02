@@ -114,19 +114,18 @@ function Categories({ s, ctx }: { s: Section; ctx: Ctx }) {
   }
   return (
     <section className="strip" aria-label={str(c, "title") || "Categorías"}>
-      <div className="container-site">
-        <div className="strip-card">
-          {items.slice(0, 4).map((it, i) => {
-            const href = resolveHref(str(it, "href"), ctx) ?? "/tienda";
-            return (
-              <Link key={i} href={href} className="strip-item">
-                <span className="strip-art"><Picture image={img(ctx, it.image)} sizes="(min-width:768px) 22vw, 44vw" quality={85} className="object-contain" /></span>
-                <span className="sr-only">{str(it, "title")}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
+      <nav className="strip-row">
+        {items.slice(0, 4).map((it, i) => {
+          const href = resolveHref(str(it, "href"), ctx) ?? "/tienda";
+          return (
+            <Link key={i} href={href} className="strip-item">
+              <span className="strip-art"><Picture image={img(ctx, it.image)} sizes="80px" quality={85} className="object-contain" /></span>
+              <span className="strip-label">{str(it, "title")}</span>
+              <Icon name="chevronRight" size={18} strokeWidth={2.6} className="strip-chev" />
+            </Link>
+          );
+        })}
+      </nav>
     </section>
   );
 }
