@@ -1,4 +1,5 @@
 "use client";
+import { NumberInput } from "./NumberInput";
 import Image from "next/image";
 import { useState } from "react";
 import { Icon, PRODUCT_ICONS } from "@/components/ui/Icon";
@@ -97,8 +98,8 @@ export function ProductPageFields({ value, onChange }: { value: PageDraft; onCha
                 <label className="flex items-center gap-2"><input type="checkbox" checked={g.active} onChange={(e) => setGroup(gi, { active: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Visible</label>
                 {g.type === "multiple" ? (
                   <>
-                    <label className="flex items-center gap-2">Mínimo <input type="number" min={0} max={20} className="field !min-h-9 !w-16" value={g.min} onChange={(e) => setGroup(gi, { min: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /></label>
-                    <label className="flex items-center gap-2">Máximo <input type="number" min={0} max={20} className="field !min-h-9 !w-16" value={g.max} onChange={(e) => setGroup(gi, { max: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /><span className="text-xs text-ink-muted">(0 = sin límite)</span></label>
+                    <label className="flex items-center gap-2">Mínimo <NumberInput min={0} max={20} className="field !min-h-9 !w-16" value={g.min} onChange={(e) => setGroup(gi, { min: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /></label>
+                    <label className="flex items-center gap-2">Máximo <NumberInput min={0} max={20} className="field !min-h-9 !w-16" value={g.max} onChange={(e) => setGroup(gi, { max: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /><span className="text-xs text-ink-muted">(0 = sin límite)</span></label>
                   </>
                 ) : null}
               </div>
@@ -107,7 +108,7 @@ export function ProductPageFields({ value, onChange }: { value: PageDraft; onCha
                   <div key={o.key} className="grid items-center gap-2 sm:grid-cols-[64px_1fr_120px_auto_auto]">
                     <Thumb id={o.image_id} onPick={() => setPick({ kind: "option", g: gi, o: oi })} />
                     <input aria-label="Nombre de la opción" className="field" maxLength={60} placeholder="Nombre (ej. Frutos rojos)" value={o.name} onChange={(e) => setGroup(gi, { options: upd(g.options, oi, { name: e.target.value }) })} />
-                    <input aria-label="Precio adicional" type="number" min={0} className="field" placeholder="Precio +" value={o.price} onChange={(e) => setGroup(gi, { options: upd(g.options, oi, { price: Math.max(0, Math.round(Number(e.target.value) || 0)) }) })} />
+                    <NumberInput aria-label="Precio adicional" min={0} className="field" placeholder="Precio +" value={o.price} onChange={(e) => setGroup(gi, { options: upd(g.options, oi, { price: Math.max(0, Math.round(Number(e.target.value) || 0)) }) })} />
                     <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={o.active !== false} onChange={(e) => setGroup(gi, { options: upd(g.options, oi, { active: e.target.checked }) })} className="accent-[var(--brand-chocolate)]" /> Activa</label>
                     <div className="flex gap-1">
                       <button type="button" aria-label="Subir" className={rowBtn} disabled={oi === 0} onClick={() => setGroup(gi, { options: move(g.options, oi, -1) })}><Icon name="arrowUp" size={16} /></button>

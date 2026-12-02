@@ -1,4 +1,5 @@
 "use client";
+import { NumberInput } from "./NumberInput";
 import { RecordManager } from "./RecordManager";
 import { Badge } from "./ui";
 import { deleteCouponAction, saveCouponAction } from "@/app/admin/(panel)/comercio-actions";
@@ -34,10 +35,10 @@ export function CouponManager({ records }: { records: CouponRow[] }) {
         <div className="grid gap-4 sm:grid-cols-3">
           <label><span className="field-label">Código</span><input className="field font-mono uppercase" value={v.code} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></label>
           <label><span className="field-label">Tipo</span><select className="field" value={v.discount_type} onChange={(e) => set({ discount_type: e.target.value as CouponRow["discount_type"] })}><option value="percent">Porcentaje</option><option value="fixed">Valor fijo (COP)</option></select></label>
-          <label><span className="field-label">Valor</span><input type="number" min={1} className="field" value={v.value} onChange={(e) => set({ value: Math.round(Number(e.target.value) || 0) })} /></label>
+          <label><span className="field-label">Valor</span><NumberInput min={1} className="field" value={v.value} onChange={(e) => set({ value: Math.round(Number(e.target.value) || 0) })} /></label>
           <label className="sm:col-span-3"><span className="field-label">Descripción interna</span><input className="field" value={v.description} onChange={(e) => set({ description: e.target.value })} /></label>
-          <label><span className="field-label">Compra mínima (COP)</span><input type="number" min={0} className="field" value={v.min_subtotal} onChange={(e) => set({ min_subtotal: Math.round(Number(e.target.value) || 0) })} /></label>
-          <label><span className="field-label">Usos máximos</span><input type="number" min={1} className="field" value={v.max_uses ?? ""} onChange={(e) => set({ max_uses: e.target.value ? Number(e.target.value) : null })} placeholder="Ilimitado" /></label>
+          <label><span className="field-label">Compra mínima (COP)</span><NumberInput min={0} className="field" value={v.min_subtotal} onChange={(e) => set({ min_subtotal: Math.round(Number(e.target.value) || 0) })} /></label>
+          <label><span className="field-label">Usos máximos</span><NumberInput min={1} className="field" value={v.max_uses ?? ""} onChange={(e) => set({ max_uses: e.target.value ? Number(e.target.value) : null })} placeholder="Ilimitado" /></label>
           <label className="flex items-end gap-2 pb-3 text-sm"><input type="checkbox" checked={v.is_active} onChange={(e) => set({ is_active: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Activo</label>
           <label><span className="field-label">Desde</span><input type="date" className="field" value={v.starts_at ?? ""} onChange={(e) => set({ starts_at: e.target.value || null })} /></label>
           <label><span className="field-label">Hasta</span><input type="date" className="field" value={v.ends_at ?? ""} onChange={(e) => set({ ends_at: e.target.value || null })} /></label>

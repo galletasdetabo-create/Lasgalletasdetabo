@@ -1,4 +1,5 @@
 "use client";
+import { NumberInput } from "./NumberInput";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -138,8 +139,8 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
               <div key={v.id ?? `n${i}`} className="grid gap-3 rounded-xl bg-[#fcfbfa] p-3 ring-1 ring-line sm:grid-cols-[1.2fr_1.4fr_110px_110px_auto]">
                 <input aria-label="Nombre de la variante" className="field" placeholder="Nombre (ej. Caja x6)" value={v.name} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
                 <input aria-label="Opciones" className="field" placeholder="Tamaño: Grande" value={v.optionsText} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, optionsText: e.target.value } : x)))} />
-                <input aria-label="Precio" type="number" min={0} className="field" placeholder="Precio" value={v.price} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, price: num(e.target.value) } : x)))} />
-                <input aria-label="Precio anterior (promoción)" type="number" min={0} className="field" placeholder="Antes" value={v.compare_at_price ?? ""} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, compare_at_price: e.target.value ? num(e.target.value) : null } : x)))} />
+                <NumberInput aria-label="Precio" min={0} className="field" placeholder="Precio" value={v.price} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, price: num(e.target.value) } : x)))} />
+                <NumberInput aria-label="Precio anterior (promoción)" min={0} className="field" placeholder="Antes" value={v.compare_at_price ?? ""} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, compare_at_price: e.target.value ? num(e.target.value) : null } : x)))} />
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={v.is_active} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, is_active: e.target.checked } : x)))} className="accent-[var(--brand-chocolate)]" /> Activa</label>
                   <button type="button" aria-label="Eliminar variante" className="flex h-9 w-9 items-center justify-center rounded-full text-rose-700 hover:bg-rose-50" onClick={() => setVariants((a) => a.filter((_, j) => j !== i))}><Icon name="trash" size={16} /></button>
@@ -175,7 +176,7 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
                         <input aria-label="Ayuda" className="field" value={f.help ?? ""} onChange={(e) => upd({ help: e.target.value })} placeholder="Ayuda (opcional)" />
                       </>
                     )}
-                    {["text", "textarea", "color"].includes(f.type) ? <input aria-label="Máximo de caracteres" type="number" className="field" value={f.maxLength ?? ""} onChange={(e) => upd({ maxLength: e.target.value ? Number(e.target.value) : undefined })} placeholder="Máx." /> : <span />}
+                    {["text", "textarea", "color"].includes(f.type) ? <NumberInput aria-label="Máximo de caracteres" className="field" value={f.maxLength ?? ""} onChange={(e) => upd({ maxLength: e.target.value ? Number(e.target.value) : undefined })} placeholder="Máx." /> : <span />}
                     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.required} onChange={(e) => upd({ required: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Obligatorio</label>
                   </div>
                 </div>
@@ -217,8 +218,8 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
 
         <Card title="Precio y categoría">
           <div className="grid gap-4">
-            <label>{label("Precio base (COP)")}<input type="number" min={0} className="field" value={p.price} onChange={(e) => set("price", num(e.target.value))} /></label>
-            <label>{label("Precio anterior / promoción")}<input type="number" min={0} className="field" value={p.compare_at_price ?? ""} onChange={(e) => set("compare_at_price", e.target.value ? num(e.target.value) : null)} /><span className="field-help">Si es mayor que el precio, se muestra tachado como oferta.</span></label>
+            <label>{label("Precio base (COP)")}<NumberInput min={0} className="field" value={p.price} onChange={(e) => set("price", num(e.target.value))} /></label>
+            <label>{label("Precio anterior / promoción")}<NumberInput min={0} className="field" value={p.compare_at_price ?? ""} onChange={(e) => set("compare_at_price", e.target.value ? num(e.target.value) : null)} /><span className="field-help">Si es mayor que el precio, se muestra tachado como oferta.</span></label>
             <label>{label("Categoría")}<select className="field" value={p.category_id ?? ""} onChange={(e) => set("category_id", (e.target.value || null) as typeof p.category_id)}><option value="">Sin categoría</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label>{label("Tipo de producto")}<select className="field" value={p.kind} onChange={(e) => set("kind", e.target.value as typeof p.kind)}><option value="galleta_personalizada">Galleta personalizada</option><option value="alfajor">Alfajor</option><option value="caja">Caja / presentación</option><option value="estandar">Estándar</option></select></label>
           </div>
@@ -228,11 +229,11 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
           <div className="grid gap-4">
             <label>{label("Disponibilidad")}<select className="field" value={p.stock_status} onChange={(e) => set("stock_status", e.target.value as typeof p.stock_status)}><option value="bajo_pedido">Bajo pedido</option><option value="disponible">Disponible</option><option value="agotado">Agotado</option></select></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.track_inventory} onChange={(e) => set("track_inventory", e.target.checked)} className="h-4 w-4 accent-[var(--brand-chocolate)]" /> Controlar inventario (se descuenta al recibir pedidos)</label>
-            {p.track_inventory ? <label>{label("Unidades disponibles")}<input type="number" min={0} className="field" value={p.stock_quantity ?? 0} onChange={(e) => set("stock_quantity", num(e.target.value))} /></label> : null}
+            {p.track_inventory ? <label>{label("Unidades disponibles")}<NumberInput min={0} className="field" value={p.stock_quantity ?? 0} onChange={(e) => set("stock_quantity", num(e.target.value))} /></label> : null}
             <div className="grid grid-cols-3 gap-2">
-              <label>{label("Mínimo")}<input type="number" min={1} className="field" value={p.min_quantity} onChange={(e) => set("min_quantity", Math.max(1, num(e.target.value)))} /></label>
-              <label>{label("Máximo")}<input type="number" min={1} className="field" value={p.max_quantity} onChange={(e) => set("max_quantity", Math.max(1, num(e.target.value)))} /></label>
-              <label>{label("Paso")}<input type="number" min={1} className="field" value={p.quantity_step} onChange={(e) => set("quantity_step", Math.max(1, num(e.target.value)))} /></label>
+              <label>{label("Mínimo")}<NumberInput min={1} className="field" value={p.min_quantity} onChange={(e) => set("min_quantity", Math.max(1, num(e.target.value)))} /></label>
+              <label>{label("Máximo")}<NumberInput min={1} className="field" value={p.max_quantity} onChange={(e) => set("max_quantity", Math.max(1, num(e.target.value)))} /></label>
+              <label>{label("Paso")}<NumberInput min={1} className="field" value={p.quantity_step} onChange={(e) => set("quantity_step", Math.max(1, num(e.target.value)))} /></label>
             </div>
             <label>{label("Unidad")}<input className="field" value={p.quantity_label} onChange={(e) => set("quantity_label", e.target.value)} placeholder="galletas, cajas…" /></label>
           </div>
@@ -241,8 +242,8 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
         <Card title="Tiempo de preparación">
           <div className="grid gap-4">
             <div className="grid grid-cols-2 gap-2">
-              <label>{label("Días mínimos")}<input type="number" min={0} className="field" value={p.prep_days_min} onChange={(e) => set("prep_days_min", num(e.target.value))} /></label>
-              <label>{label("Días máximos")}<input type="number" min={0} className="field" value={p.prep_days_max} onChange={(e) => set("prep_days_max", num(e.target.value))} /></label>
+              <label>{label("Días mínimos")}<NumberInput min={0} className="field" value={p.prep_days_min} onChange={(e) => set("prep_days_min", num(e.target.value))} /></label>
+              <label>{label("Días máximos")}<NumberInput min={0} className="field" value={p.prep_days_max} onChange={(e) => set("prep_days_max", num(e.target.value))} /></label>
             </div>
             <p className="field-help -mt-2">Los días mínimos definen la fecha de entrega más cercana que puede elegir el cliente.</p>
             <label>{label("Texto visible")}<input className="field" value={p.prep_time_text} onChange={(e) => set("prep_time_text", e.target.value)} placeholder="Entre 3 y 5 días" /></label>

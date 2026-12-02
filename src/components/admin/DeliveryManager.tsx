@@ -1,4 +1,5 @@
 "use client";
+import { NumberInput } from "./NumberInput";
 import { RecordManager } from "./RecordManager";
 import { SampleBadge } from "./ui";
 import { deleteDeliveryAction, saveDeliveryAction } from "@/app/admin/(panel)/comercio-actions";
@@ -20,10 +21,10 @@ export function DeliveryManager({ records }: { records: DeliveryMethod[] }) {
       form={(v, set) => (
         <div className="grid gap-4 sm:grid-cols-2">
           <label><span className="field-label">Nombre</span><input className="field" value={v.name} onChange={(e) => set({ name: e.target.value })} /></label>
-          <label><span className="field-label">Tarifa (COP)</span><input type="number" min={0} className="field" value={v.price} onChange={(e) => set({ price: Math.round(Number(e.target.value) || 0) })} /></label>
+          <label><span className="field-label">Tarifa (COP)</span><NumberInput min={0} className="field" value={v.price} onChange={(e) => set({ price: Math.round(Number(e.target.value) || 0) })} /></label>
           <label className="sm:col-span-2"><span className="field-label">Descripción</span><textarea className="field" rows={2} value={v.description} onChange={(e) => set({ description: e.target.value })} /></label>
           <label><span className="field-label">Texto cuando la tarifa es 0</span><input className="field" value={v.price_note} onChange={(e) => set({ price_note: e.target.value })} placeholder="Ej. Tarifa por confirmar" /></label>
-          <label><span className="field-label">Orden</span><input type="number" className="field" value={v.sort} onChange={(e) => set({ sort: Number(e.target.value) || 0 })} /></label>
+          <label><span className="field-label">Orden</span><NumberInput className="field" value={v.sort} onChange={(e) => set({ sort: Number(e.target.value) || 0 })} /></label>
           <div className="flex flex-wrap gap-5 text-sm sm:col-span-2">
             <label className="flex items-center gap-2"><input type="checkbox" checked={v.requires_address} onChange={(e) => set({ requires_address: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Requiere dirección</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={v.is_active} onChange={(e) => set({ is_active: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Activo</label>

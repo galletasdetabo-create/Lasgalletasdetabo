@@ -1,4 +1,5 @@
 "use client";
+import { NumberInput } from "./NumberInput";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteCategoryAction, saveCategoryAction } from "@/app/admin/(panel)/categorias/actions";
@@ -48,7 +49,7 @@ function CategoryForm({ initial, id, onDone }: { initial: typeof empty; id?: str
       <label className="sm:col-span-2"><span className="field-label">Descripción</span><textarea className="field" rows={2} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} /></label>
       <MediaField label="Imagen" value={v.image_id} onChange={(image_id) => setV({ ...v, image_id })} folder="categorias" />
       <div className="grid gap-3">
-        <label><span className="field-label">Orden</span><input type="number" className="field" value={v.sort} onChange={(e) => setV({ ...v, sort: Number(e.target.value) || 0 })} /></label>
+        <label><span className="field-label">Orden</span><NumberInput className="field" value={v.sort} onChange={(e) => setV({ ...v, sort: Number(e.target.value) || 0 })} /></label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.is_active} onChange={(e) => setV({ ...v, is_active: e.target.checked })} className="accent-[var(--brand-chocolate)]" /> Visible</label>
       </div>
       <label><span className="field-label">Título SEO</span><input className="field" maxLength={70} value={v.seo_title} onChange={(e) => setV({ ...v, seo_title: e.target.value })} /></label>

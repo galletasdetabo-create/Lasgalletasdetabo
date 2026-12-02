@@ -1,4 +1,5 @@
 "use client";
+import { NumberInput } from "./NumberInput";
 import { useState, useTransition } from "react";
 import { quickUpdateProductAction } from "@/app/admin/(panel)/productos/actions";
 import type { StockStatus } from "@/lib/types";
@@ -23,7 +24,7 @@ export function ProductQuickEdit({ id, isActive, stockStatus, stockQuantity, tra
         <option value="agotado">Agotado</option>
       </select>
       {track ? (
-        <input aria-label="Inventario" type="number" min={0} className="field !min-h-9 !w-24 !py-1 text-sm" value={qty} onChange={(e) => setQty(e.target.value)} onBlur={() => save({ stock_quantity: qty === "" ? null : Number(qty) })} />
+        <NumberInput aria-label="Inventario" min={0} className="field !min-h-9 !w-24 !py-1 text-sm" value={qty} onChange={(e) => setQty(e.target.value)} onBlur={() => save({ stock_quantity: qty === "" ? null : Number(qty) })} />
       ) : null}
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={active} disabled={pending} onChange={(e) => { setActive(e.target.checked); save({ is_active: e.target.checked }); }} className="h-4 w-4 accent-[var(--brand-chocolate)]" />

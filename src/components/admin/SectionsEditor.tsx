@@ -1,4 +1,5 @@
 "use client";
+import { NumberInput } from "./NumberInput";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -173,7 +174,7 @@ function FieldsEditor({ fields, value, onChange }: { fields: FieldDef[]; value: 
                 ) : f.kind === "select" ? (
                   <select className="field" value={typeof v === "string" ? v : ""} onChange={(e) => set(f.name, e.target.value)}>{f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
                 ) : f.kind === "number" ? (
-                  <input type="number" className="field" value={typeof v === "number" ? v : ""} onChange={(e) => set(f.name, e.target.value ? Number(e.target.value) : null)} />
+                  <NumberInput className="field" value={typeof v === "number" ? v : ""} onChange={(e) => set(f.name, e.target.value ? Number(e.target.value) : null)} />
                 ) : f.kind === "boolean" ? (
                   <input type="checkbox" checked={!!v} onChange={(e) => set(f.name, e.target.checked)} />
                 ) : (
