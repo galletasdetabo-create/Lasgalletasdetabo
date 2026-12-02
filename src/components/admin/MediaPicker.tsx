@@ -80,7 +80,7 @@ function PickerDialog({ onClose, onSelect, multiple = false, folder = "general" 
           <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-cream" aria-label="Cerrar"><Icon name="close" /></button>
         </div>
         {error ? <p className="bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</p> : null}
-        <div className="grid flex-1 grid-cols-3 gap-3 overflow-y-auto p-4 sm:grid-cols-5">
+        <div className="grid min-h-0 flex-1 grid-cols-3 content-start gap-3 overflow-y-auto p-4 sm:grid-cols-5 [grid-auto-rows:max-content]">
           {items === null ? <p className="col-span-full text-sm text-ink-muted">Cargando…</p> : null}
           {filtered.map((m) => {
             const on = selected.includes(m.id);
@@ -90,7 +90,7 @@ function PickerDialog({ onClose, onSelect, multiple = false, folder = "general" 
                 type="button"
                 aria-pressed={on}
                 onClick={() => setSelected((s) => (multiple ? (on ? s.filter((x) => x !== m.id) : [...s, m.id]) : [m.id]))}
-                className={`group relative aspect-square overflow-hidden rounded-xl bg-mist ring-offset-2 ${on ? "ring-2 ring-rose-deep" : "hover:ring-1 hover:ring-line"}`}
+                className={`group relative block aspect-square w-full overflow-hidden rounded-xl bg-mist ring-offset-2 ${on ? "ring-2 ring-rose-deep" : "hover:ring-1 hover:ring-line"}`}
                 title={m.alt}
               >
                 <Image src={m.url} alt={m.alt} fill sizes="160px" className="object-cover" quality={60} />
