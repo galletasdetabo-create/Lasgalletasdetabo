@@ -92,7 +92,11 @@ export function ProductForm({ product }: { product: Product }) {
     }
     setErrors(errs);
     const first = Object.keys(errs)[0];
-    if (first) formRef.current?.querySelector<HTMLElement>(`[data-field="${first}"]`)?.focus();
+    if (first) {
+      const el = formRef.current?.querySelector<HTMLElement>(`[data-field="${first}"]`);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     return !first;
   }
 
@@ -292,7 +296,7 @@ export function ProductForm({ product }: { product: Product }) {
         const hasImages = g.options.some((o) => o.image) || (g.type === "multiple" && g.options.length >= 3);
         const err = errors[`grupo_${g.key}`];
         return (
-          <section key={g.key} data-field={`grupo_${g.key}`} tabIndex={-1} className="rounded-[20px] border border-blush bg-blush/35 p-3 outline-none sm:p-3.5" aria-label={g.name}>
+          <section key={g.key} data-field={`grupo_${g.key}`} tabIndex={-1} className={`rounded-[20px] border p-3 outline-none sm:p-3.5 ${err ? "border-rose-400 bg-rose-50/60" : "border-blush bg-blush/35"}`} aria-label={g.name}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gold text-gold"><Icon name="plus" size={15} strokeWidth={2.4} /></span> {g.name}{g.required ? <span className="text-gold-deep" aria-hidden="true">*</span> : null}</p>
               {g.description ? <span className="rounded-full bg-white/80 px-3 py-1 font-sans text-[12.5px] font-semibold text-gold-deep">{g.description}</span> : null}
@@ -328,6 +332,11 @@ export function ProductForm({ product }: { product: Product }) {
         );
       })}
 
+      {Object.keys(errors).some((k) => errors[k]) ? (
+        <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800" role="alert">
+          Antes de agregar, falta completar: {[...optGroups.filter((g) => errors[`grupo_${g.key}`]).map((g) => g.name), ...fields.filter((f) => errors[f.key]).map((f) => f.label), ...(errors.__variant ? ["la variante"] : [])].join(", ")}.
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[20px] border border-blush bg-white p-2.5 sm:p-3">
         <QuantityStepper value={qty} min={product.min_quantity} max={product.max_quantity} step={product.quantity_step} label={product.name} onChange={setQty} />
         <div className="min-w-[150px] flex-1">

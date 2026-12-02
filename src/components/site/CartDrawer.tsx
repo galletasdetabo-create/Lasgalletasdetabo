@@ -7,10 +7,11 @@ import { Icon } from "@/components/ui/Icon";
 import { QuantityStepper } from "@/components/shop/QuantityStepper";
 import { cart, cartSubtotal, useCart } from "@/lib/cart/store";
 import { formatCOP } from "@/lib/format";
+import { orderWhatsAppUrl } from "@/lib/cart/whatsapp";
 
 const ease = [0.165, 0.84, 0.44, 1] as const;
 
-export default function CartDrawer() {
+export default function CartDrawer({ whatsapp }: { whatsapp?: string | null }) {
   const { items, open } = useCart();
   const panel = useRef<HTMLDivElement>(null);
 
@@ -131,7 +132,11 @@ export default function CartDrawer() {
                     <p className="mt-1 text-xs text-ink-muted">El total final, la entrega y los descuentos se calculan al confirmar.</p>
                     <div className="mt-4 grid grid-cols-2 gap-3">
                       <Link href="/carrito" className="btn btn-outline" onClick={() => cart.close()}>Ver carrito</Link>
-                      <Link href="/checkout" className="btn" onClick={() => cart.close()}>Hacer mi pedido</Link>
+                      {whatsapp ? (
+                        <a href={orderWhatsAppUrl(whatsapp, items, subtotal)} target="_blank" rel="noopener noreferrer" className="btn" onClick={() => cart.close()}><Icon name="whatsapp" size={18} /> Comprar</a>
+                      ) : (
+                        <Link href="/checkout" className="btn" onClick={() => cart.close()}>Hacer mi pedido</Link>
+                      )}
                     </div>
                   </div>
                 </>

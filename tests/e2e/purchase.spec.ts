@@ -60,7 +60,7 @@ test.describe("Compra completa (transferencia)", () => {
     await expect(page.getByRole("link", { name: "Caja degustación de galletas" })).toHaveCount(0);
 
     // 4) Checkout
-    await page.getByRole("link", { name: /Hacer mi pedido/ }).click();
+    await page.getByRole("link", { name: /Prefiero pagar en línea|Hacer mi pedido/ }).click();
     await page.waitForURL("**/checkout");
     await page.getByLabel(/Nombre de quien env.a/).fill("Ana María Pérez");
     await page.getByLabel("Teléfono de contacto / WhatsApp").fill("300 123 4567");
@@ -147,7 +147,7 @@ test.describe("Opciones y adicionales con precio", () => {
     await page.goto("/carrito");
     await expect(page.getByText("$ 103.000").first()).toBeVisible();
     await expect(page.getByText(/Frutos rojos/).first()).toBeVisible();
-    await page.getByRole("link", { name: /Hacer mi pedido/ }).click();
+    await page.getByRole("link", { name: /Prefiero pagar en línea|Hacer mi pedido/ }).click();
     await page.waitForURL("**/checkout");
     await expect(page.getByLabel("Dirección de entrega")).toHaveValue("Cra 45 #10-25, apto 302"); // viene de la ficha
     const email = `opciones.${Date.now()}@example.com`;

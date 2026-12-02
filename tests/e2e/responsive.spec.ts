@@ -31,8 +31,9 @@ test.describe("Móvil", () => {
     await expect(drawer).toBeVisible();
     const box = await drawer.boundingBox();
     expect(box!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
-    await drawer.getByRole("link", { name: "Hacer mi pedido" }).tap();
-    await page.waitForURL("**/checkout");
+    await expect(drawer.getByRole("link", { name: /Comprar|Hacer mi pedido/ })).toHaveAttribute("href", /wa\.me|checkout/);
+    await drawer.getByRole("button", { name: "Cerrar carrito" }).tap();
+    await page.goto("/checkout");
     await expect(page.getByLabel(/Nombre de quien env.a/)).toBeVisible();
     // Campos con tamaño táctil y fuente de 16px (evita zoom en iOS)
     const fs = await page.getByLabel(/Nombre de quien env.a/).evaluate((el) => getComputedStyle(el).fontSize);

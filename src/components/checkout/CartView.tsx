@@ -7,8 +7,9 @@ import { QuantityStepper } from "@/components/shop/QuantityStepper";
 import { cart, useCart } from "@/lib/cart/store";
 import { formatCOP } from "@/lib/format";
 import { useQuote } from "./useQuote";
+import { orderWhatsAppUrl } from "@/lib/cart/whatsapp";
 
-export function CartView() {
+export function CartView({ whatsapp }: { whatsapp?: string | null }) {
   const { items, coupon } = useCart();
   const [code, setCode] = useState(coupon);
   const { quote, loading } = useQuote(items, coupon, null);
@@ -92,11 +93,20 @@ export function CartView() {
           <div className="flex justify-between"><dt className="text-ink-soft">Entrega</dt><dd className="text-ink-muted">Se calcula en el checkout</dd></div>
           <div className="flex justify-between border-t border-blush pt-3 text-base"><dt className="font-semibold">Total estimado</dt><dd className="text-xl font-bold text-chocolate">{quote ? formatCOP(quote.subtotal - quote.discount) : "…"}</dd></div>
         </dl>
-        <Link href="/checkout" className={`btn mt-5 w-full ${quote?.hasErrors ? "pointer-events-none opacity-50" : ""}`} aria-disabled={quote?.hasErrors || undefined}>
-          Hacer mi pedido <Icon name="arrowRight" size={16} />
-        </Link>
+        {whatsapp ? (
+          <>
+            <a href={orderWhatsAppUrl(whatsapp, items, quote ? quote.subtotal - quote.discount : items.reduce((t, i) => t + i.unitPrice * i.quantity, 0))} target="_blank" rel="noopener noreferrer" className={`btn mt-5 w-full ${quote?.hasErrors ? "pointer-events-none opacity-50" : ""}`} aria-disabled={quote?.hasErrors || undefined}>
+              <Icon name="whatsapp" size={18} /> Comprar por WhatsApp
+            </a>
+            <Link href="/checkout" className="mt-3 block text-center text-sm font-semibold text-gold-deep underline underline-offset-4">Prefiero pagar en línea</Link>
+          </>
+        ) : (
+          <Link href="/checkout" className={`btn mt-5 w-full ${quote?.hasErrors ? "pointer-events-none opacity-50" : ""}`} aria-disabled={quote?.hasErrors || undefined}>
+            Hacer mi pedido <Icon name="arrowRight" size={16} />
+          </Link>
+        )}
         {quote?.hasErrors ? <p className="mt-3 text-xs text-rose-deep">Corrige los productos marcados para continuar.</p> : null}
-        <p className="mt-3 text-center text-xs text-ink-muted">¿Quieres añadir algo más? Te lo cotizamos por WhatsApp al confirmar</p>
+        <p className="mt-3 text-center text-xs text-ink-muted">¿Quieres añadir algo más? Te lo cotizamos por WhatsApp al comprar</p>
       </aside>
     </div>
   );

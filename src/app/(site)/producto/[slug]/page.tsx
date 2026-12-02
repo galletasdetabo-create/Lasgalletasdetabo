@@ -11,7 +11,8 @@ import { ProductTabs } from "@/components/product/ProductTabs";
 import { ProductViewTracker } from "@/components/product/ProductViewTracker";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { BreadcrumbJsonLd, ProductJsonLd } from "@/components/seo/JsonLd";
-import { getCatalog, getProductBySlug, priceFrom } from "@/lib/data/public";
+import { SectionList } from "@/components/sections/Sections";
+import { getCatalog, getProductBySlug, getSections, priceFrom } from "@/lib/data/public";
 import { STOCK_STATUS } from "@/lib/labels";
 import { formatCOP } from "@/lib/format";
 
@@ -59,6 +60,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
   if (!product) notFound();
   const { products } = await getCatalog();
   const related = products.filter((p) => p.id !== product.id && (p.category_id === product.category_id || p.kind === product.kind)).slice(0, 4);
+  const extraSections = await getSections("producto");
   const { price, compare, from } = priceFrom(product);
   const includes = (product.includes ?? []).filter((i) => i.visible !== false);
   const soldOut = product.stock_status === "agotado";
@@ -156,6 +158,9 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
           </section>
         ) : null}
       </div>
+
+      {/* Bloques editables desde el CRM (Contenido → Ficha de producto): galería de celebraciones, etc. */}
+      <SectionList sections={extraSections} />
 
       <ProductJsonLd product={product} />
       <BreadcrumbJsonLd items={[{ name: "Inicio", path: "/" }, { name: "Tienda", path: "/tienda" }, ...(product.category ? [{ name: product.category.name, path: `/tienda/${product.category.slug}` }] : []), { name: product.name, path: `/producto/${product.slug}` }]} />

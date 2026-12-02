@@ -30,7 +30,7 @@ export function StaleDeployGuard() {
   if (!stale) return null;
   return (
     <div role="alert" className="fixed inset-x-4 top-4 z-[90] mx-auto max-w-md rounded-2xl bg-chocolate px-4 py-3 text-center text-sm font-semibold text-white shadow-xl">
-      Hay una versión nueva del panel. Recargando… vuelve a guardar tus cambios.
+      Hay una versión nueva. Recargando…
     </div>
   );
 }

@@ -110,7 +110,7 @@ export function HeaderClient({ nav, brandName, logo, notice, whatsapp }: Props) 
           {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-sm mt-3 w-full"><Icon name="whatsapp" size={18} /> Pedir por WhatsApp</a> : null}
         </nav>
       </div>
-      {everOpened ? <CartDrawer /> : null}
+      {everOpened ? <CartDrawer whatsapp={whatsapp} /> : null}
     </>
   );
 }
