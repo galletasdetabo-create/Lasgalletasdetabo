@@ -93,7 +93,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
             <p className="mt-1 font-sans text-[clamp(26px,2.6vw,36px)] font-extrabold leading-none text-gold-deep">
               {from ? <span className="mr-2 text-[0.45em] font-semibold text-ink-muted">Desde</span> : null}
               {formatCOP(price)}
-              {compare && compare > price ? <span className="ml-3 text-[0.5em] font-normal text-ink-muted line-through">{formatCOP(compare)}</span> : null}
+              {compare && compare > price ? <><span className="ml-3 text-[0.5em] font-normal text-ink-muted line-through">{formatCOP(compare)}</span><span className="ml-2 inline-block rounded-full bg-gold px-2.5 py-1 align-middle font-sans text-[12px] font-bold text-white">−{Math.round((1 - price / compare) * 100)} %</span></>: null}
               <span className={`ml-3 align-middle font-sans text-[11px] font-bold uppercase tracking-[0.14em] ${soldOut ? "text-ink-muted" : "text-chocolate/60"}`}>{STOCK_STATUS[product.stock_status]}</span>
             </p>
             {product.short_description ? <p className="mt-1.5 line-clamp-2 max-w-[640px] text-[15px] leading-snug text-chocolate/90">{product.short_description}</p> : null}

@@ -31,7 +31,7 @@ export function ProductCard({ product, sizes = "(min-width:1024px) 33vw, 50vw", 
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-cream to-blush" aria-hidden="true" />
           )}
-          {soldOut ? <span className="tag-box">Agotado</span> : onSale ? <span className="tag-box">Oferta</span> : null}
+          {soldOut ? <span className="tag-box">Agotado</span> : onSale ? <span className="tag-box">Oferta −{Math.round((1 - price / compare!) * 100)} %</span> : null}
         </div>
       </Link>
       <div className="flex flex-1 flex-col p-5">

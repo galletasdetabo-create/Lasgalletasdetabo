@@ -1,4 +1,5 @@
 "use client";
+import { formatCOP } from "@/lib/format";
 import { NumberInput } from "./NumberInput";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -196,7 +197,9 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
         </Card>
       </div>
 
-      <div className="space-y-6 xl:sticky xl:top-6 xl:self-start">
+      <div className="flex flex-col gap-6 xl:sticky xl:top-6 xl:self-start">
+        {/* En móvil, Publicación (Guardar) va al final: se guarda cuando ya se revisó todo. */}
+        <div className="order-last xl:order-first">
         <Card title="Publicación">
           <div className="space-y-3 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={p.is_active} onChange={(e) => set("is_active", e.target.checked)} className="h-4 w-4 accent-[var(--brand-chocolate)]" /> Visible en la tienda</label>
@@ -215,11 +218,23 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
           </div>
           {product?.id ? <DeleteButton id={product.id} /> : null}
         </Card>
+        </div>
 
         <Card title="Precio y categoría">
           <div className="grid gap-4">
-            <label>{label("Precio base (COP)")}<NumberInput min={0} className="field" value={p.price} onChange={(e) => set("price", num(e.target.value))} /></label>
-            <label>{label("Precio anterior / promoción")}<NumberInput min={0} className="field" value={p.compare_at_price ?? ""} onChange={(e) => set("compare_at_price", e.target.value ? num(e.target.value) : null)} /><span className="field-help">Si es mayor que el precio, se muestra tachado como oferta.</span></label>
+            {variants.length ? (
+              <p className="rounded-xl bg-blush/60 p-3 text-sm text-chocolate">Este producto tiene <strong>variantes</strong>: el precio y el «Antes» (precio anterior) se definen en cada variante, arriba. Lo que escribas aquí no se usa mientras existan variantes.</p>
+            ) : null}
+            <label>{label("Precio base (COP)")}<NumberInput min={0} className="field" value={p.price} disabled={variants.length > 0} onChange={(e) => set("price", num(e.target.value))} /></label>
+            <label>{label("Precio anterior / promoción")}<NumberInput min={0} className="field" value={p.compare_at_price ?? ""} disabled={variants.length > 0} onChange={(e) => set("compare_at_price", e.target.value ? num(e.target.value) : null)} />
+              <span className="field-help">Es el precio «de antes». Si es <strong>mayor</strong> que el precio base, la tienda lo muestra tachado con la etiqueta «Oferta −X %». Si es menor o igual, no se muestra nada. Déjalo vacío si no hay oferta.</span></label>
+            {!variants.length && p.compare_at_price ? (
+              p.compare_at_price > p.price ? (
+                <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">En la tienda se verá: <strong>{formatCOP(p.price)}</strong> <s className="text-ink-muted">{formatCOP(p.compare_at_price)}</s> · Oferta −{Math.round((1 - p.price / p.compare_at_price) * 100)} %</p>
+              ) : (
+                <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">El precio anterior es menor o igual al precio base: no se mostrará como oferta.</p>
+              )
+            ) : null}
             <label>{label("Categoría")}<select className="field" value={p.category_id ?? ""} onChange={(e) => set("category_id", (e.target.value || null) as typeof p.category_id)}><option value="">Sin categoría</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label>{label("Tipo de producto")}<select className="field" value={p.kind} onChange={(e) => set("kind", e.target.value as typeof p.kind)}><option value="galleta_personalizada">Galleta personalizada</option><option value="alfajor">Alfajor</option><option value="caja">Caja / presentación</option><option value="estandar">Estándar</option></select></label>
           </div>
