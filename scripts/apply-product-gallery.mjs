@@ -1,5 +1,5 @@
-// Crea la «Galería de celebraciones» de la ficha de producto con 8 imágenes de reemplazo dibujadas en código
-// (fondos cálidos con una galleta y «Tu foto aquí»). Se cambian luego desde el CRM (Contenido → Ficha de producto).
+// Crea la «Galería de celebraciones» de la portada con 8 imágenes de reemplazo dibujadas en código
+// (fondos cálidos con una galleta y «Tu foto aquí»). Se cambian luego desde el CRM (Contenido → Inicio).
 // Idempotente. Uso: node scripts/apply-product-gallery.mjs (con NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SECRET_KEY)
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
@@ -36,7 +36,7 @@ for (let i = 0; i < 8; i++) {
 }
 
 const content = { eyebrow: "Momentos que celebramos", title: "Galería de celebraciones", images: ids.map((image) => ({ image })) };
-const ex = must(await db.from("page_sections").select("id").eq("page", "producto").eq("type", "gallery").maybeSingle(), "sec");
+const ex = must(await db.from("page_sections").select("id").eq("page", "home").eq("type", "gallery").maybeSingle(), "sec");
 if (ex) must(await db.from("page_sections").update({ content, draft_content: null, is_enabled: true, variant: "mosaic" }).eq("id", ex.id), "sec upd");
-else must(await db.from("page_sections").insert({ page: "producto", type: "gallery", label: "Galería de celebraciones", variant: "mosaic", sort: 0, is_enabled: true, content, published_at: new Date().toISOString() }), "sec ins");
+else must(await db.from("page_sections").insert({ page: "home", type: "gallery", label: "Galería de celebraciones", variant: "mosaic", sort: 5, is_enabled: true, content, published_at: new Date().toISOString() }), "sec ins");
 console.log("Galería de la ficha lista");

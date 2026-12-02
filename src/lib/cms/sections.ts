@@ -268,7 +268,6 @@ export const CMS_PAGES: { key: string; label: string; path: string }[] = [
   { key: "nosotros", label: "Nosotros", path: "/nosotros" },
   { key: "preguntas-frecuentes", label: "Preguntas frecuentes", path: "/preguntas-frecuentes" },
   { key: "contacto", label: "Contacto", path: "/contacto" },
-  { key: "producto", label: "Ficha de producto (bloques bajo el producto)", path: "/tienda" },
 ];
 
 /** Recoge recursivamente los IDs de medios usados en el contenido de una sección. */
