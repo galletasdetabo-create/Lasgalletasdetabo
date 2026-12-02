@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { deleteMediaAction, mediaUsageAction, replaceMediaAction, updateMediaAction, type MediaItem } from "@/app/admin/(panel)/medios/actions";
-import { uploadImages } from "@/lib/admin/upload-client";
+import { uploadForReplace, uploadImages } from "@/lib/admin/upload-client";
 import { useMediaList } from "./MediaPicker";
 import { Badge, StockPhotoBadge, adminBtn, adminBtnDanger, adminBtnOutline } from "./ui";
 
@@ -112,10 +112,12 @@ function MediaDetail({ m, onDone }: { m: MediaItem; onDone: (text: string, ok?: 
         <input ref={replaceRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(e) => {
           const f = e.target.files?.[0];
           if (!f) return;
-          const fd = new FormData();
-          fd.append("id", m.id);
-          fd.append("file", f);
-          start(async () => { const r = await replaceMediaAction(fd); onDone(r.ok ? "Imagen sustituida en todo el sitio." : r.error ?? "Error", r.ok); });
+          start(async () => {
+            const up = await uploadForReplace(f, m.folder || "general");
+            if (!up.ok) return onDone(up.error, false);
+            const r = await replaceMediaAction({ id: m.id, path: up.path });
+            onDone(r.ok ? "Imagen sustituida en todo el sitio." : r.error ?? "Error", r.ok);
+          });
         }} />
       </div>
       <div className="mt-5 border-t border-line pt-4">
