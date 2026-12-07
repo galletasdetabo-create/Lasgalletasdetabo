@@ -74,6 +74,24 @@ export interface PaymentsSettings {
   pse_enabled: boolean;
 }
 
+export type CotizadorRounding = "none" | "up_100" | "up_500" | "up_1000";
+
+/** Costos del negocio usados por el cotizador. Todos en COP enteros,
+ *  salvo los porcentajes y el umbral de stock. */
+export interface CotizadorSettings {
+  default_margin_percent: number;
+  labor_hour_value: number;
+  electricity_per_unit: number;
+  gas_per_unit: number;
+  water_per_unit: number;
+  packaging_cost_per_unit: number;
+  other_cost_per_unit: number;
+  default_delivery_fee: number;
+  low_stock_threshold: number;
+  rounding: CotizadorRounding;
+  quote_validity_days: number;
+}
+
 export interface SiteSettings {
   brand: BrandSettings;
   contact: ContactSettings;
@@ -84,6 +102,7 @@ export interface SiteSettings {
   legal: LegalSettings;
   commerce: CommerceSettings;
   payments: PaymentsSettings;
+  cotizador: CotizadorSettings;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -122,6 +141,19 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     notice_text: "Tienda en configuración: precios, fotografías y textos son de referencia.",
   },
   payments: { pse_enabled: true },
+  cotizador: {
+    default_margin_percent: 40,
+    labor_hour_value: 0,
+    electricity_per_unit: 0,
+    gas_per_unit: 0,
+    water_per_unit: 0,
+    packaging_cost_per_unit: 0,
+    other_cost_per_unit: 0,
+    default_delivery_fee: 0,
+    low_stock_threshold: 0,
+    rounding: "up_100",
+    quote_validity_days: 15,
+  },
 };
 
 export type SettingsKey = keyof SiteSettings;

@@ -9,6 +9,8 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color inválido (usa #RRGGBB)
 const id = z.uuid().nullable();
 const s = (max: number) => z.string().trim().max(max);
 const optionalUrlOrHandle = s(200).refine((v) => !v || !/^\s*javascript:/i.test(v), "Valor inválido");
+const money = z.number().int("Debe ser un valor entero en COP").min(0).max(1_000_000_000);
+const baseQty = z.number().min(0).max(1_000_000_000);
 
 const SCHEMAS: Record<SettingsKey, z.ZodType> = {
   brand: z.object({
@@ -24,6 +26,19 @@ const SCHEMAS: Record<SettingsKey, z.ZodType> = {
   legal: z.object({ terms: s(30000), privacy: s(30000), shipping: s(30000), returns: s(30000) }),
   commerce: z.object({ transfer_instructions: s(3000), checkout_note: s(600), notice_enabled: z.boolean(), notice_text: s(200) }),
   payments: z.object({ pse_enabled: z.boolean() }),
+  cotizador: z.object({
+    default_margin_percent: z.number().min(0, "El margen no puede ser negativo").max(99, "El margen debe ser menor a 100%"),
+    labor_hour_value: money,
+    electricity_per_unit: money,
+    gas_per_unit: money,
+    water_per_unit: money,
+    packaging_cost_per_unit: money,
+    other_cost_per_unit: money,
+    default_delivery_fee: money,
+    low_stock_threshold: baseQty,
+    rounding: z.enum(["none", "up_100", "up_500", "up_1000"]),
+    quote_validity_days: z.number().int().min(0).max(365),
+  }),
 };
 
 export async function saveSettingsAction(key: SettingsKey, value: unknown) {
