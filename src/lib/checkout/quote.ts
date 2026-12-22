@@ -62,15 +62,17 @@ export async function quoteCart(items: CartItemInput[], couponCode: string, deli
       error = `Cantidad no válida (mínimo ${p.min_quantity}, máximo ${p.max_quantity}).`;
     else error = validateCustomization(p, it.customization);
     let unitPrice = v ? v.price : p.price;
-    const chosen = [...new Set(it.addons ?? [])];
+    const chosen = it.addons ?? []; // clave repetida = más unidades de ese adicional
+    const distinct = [...new Set(chosen)];
     if (!error) {
       const groups = (p.option_groups ?? []).filter((g) => g.active !== false);
       const all = new Map(groups.flatMap((g) => g.options.filter((o) => o.active !== false).map((o) => [o.key, o] as const)));
-      if (chosen.some((k) => !all.has(k))) error = "Una opción elegida ya no está disponible.";
+      if (distinct.some((k) => !all.has(k))) error = "Una opción elegida ya no está disponible.";
+      else if (distinct.some((k) => chosen.filter((x) => x === k).length > 10)) error = "Máximo 10 unidades por adicional.";
       for (const g of groups) {
         if (error) break;
         const keys = new Set(g.options.map((o) => o.key));
-        const n = chosen.filter((k) => keys.has(k)).length;
+        const n = distinct.filter((k) => keys.has(k)).length;
         const min = g.required ? Math.max(1, g.min || 1) : g.min || 0;
         const max = g.type === "single" ? 1 : g.max > 0 ? g.max : Infinity;
         if (n < min) error = `Elige ${min === 1 ? "una opción" : `al menos ${min} opciones`} en «${g.name}» (${p.name}).`;

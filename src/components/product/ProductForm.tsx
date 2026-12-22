@@ -11,6 +11,9 @@ import type { CustomizationField, Product } from "@/lib/types";
 type Values = Record<string, string>;
 const noopSubscribe = () => () => {};
 
+/** Máximo de unidades de un mismo adicional (el servidor también lo valida). */
+const MAX_ADDON_QTY = 10;
+
 export function ProductForm({ product }: { product: Product }) {
   const variants = useMemo(() => product.variants ?? [], [product.variants]);
   const groups = useMemo(() => {
@@ -30,6 +33,7 @@ export function ProductForm({ product }: { product: Product }) {
   const [values, setValues] = useState<Values>({});
   const [extra, setExtra] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
+  const [qtys, setQtys] = useState<Record<string, number>>({}); // unidades por adicional (1 por defecto)
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [upload, setUpload] = useState<{ path: string; name: string } | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -42,7 +46,8 @@ export function ProductForm({ product }: { product: Product }) {
   const baseUnit = variant?.price ?? product.price;
   const optGroups = (product.option_groups ?? []).filter((g) => g.active !== false && g.options.some((o) => o.active !== false));
   const chosenOptions = optGroups.flatMap((g) => g.options.filter((o) => picked.includes(o.key)));
-  const addonsTotal = chosenOptions.reduce((t, o) => t + o.price, 0);
+  const qtyOf = (key: string) => Math.min(MAX_ADDON_QTY, Math.max(1, qtys[key] ?? 1));
+  const addonsTotal = chosenOptions.reduce((t, o) => t + o.price * qtyOf(o.key), 0);
   const unitPrice = baseUnit + addonsTotal;
   const compare = variant ? variant.compare_at_price : product.compare_at_price;
   const soldOut = product.stock_status === "agotado";
@@ -114,7 +119,7 @@ export function ProductForm({ product }: { product: Product }) {
     }
     const chosen = chosenOptions;
     for (const g of optGroups) {
-      const names = g.options.filter((o) => picked.includes(o.key)).map((o) => o.name);
+      const names = g.options.filter((o) => picked.includes(o.key)).map((o) => (g.type === "multiple" && qtyOf(o.key) > 1 ? `${o.name} ×${qtyOf(o.key)}` : o.name));
       if (names.length) details.push({ key: `grupo_${g.key}`, label: g.name, value: names.join(", ") });
     }
     if (extra.trim()) {
@@ -137,7 +142,7 @@ export function ProductForm({ product }: { product: Product }) {
       quantityStep: product.quantity_step,
       quantityLabel: product.quantity_label,
       customization,
-      addons: chosen.map((a) => a.key),
+      addons: chosen.flatMap((a) => Array<string>(qtyOf(a.key)).fill(a.key)),
       details,
       referenceImagePath: upload?.path ?? null,
       referenceImageName: upload?.name ?? null,
@@ -151,7 +156,10 @@ export function ProductForm({ product }: { product: Product }) {
   const toggle = (g: (typeof optGroups)[number], key: string) => {
     setErrors((x) => ({ ...x, [`grupo_${g.key}`]: "" }));
     setPicked((cur) => {
-      if (cur.includes(key)) return cur.filter((k) => k !== key);
+      if (cur.includes(key)) {
+        setQtys((q) => { const { [key]: _drop, ...rest } = q; return rest; });
+        return cur.filter((k) => k !== key);
+      }
       const inGroup = g.options.map((o) => o.key);
       if (g.type === "single") return [...cur.filter((k) => !inGroup.includes(k)), key];
       const n = cur.filter((k) => inGroup.includes(k)).length;
@@ -307,9 +315,9 @@ export function ProductForm({ product }: { product: Product }) {
                 const on = picked.includes(o.key);
                 const full = g.type === "multiple" && g.max > 0 && n >= g.max && !on;
                 return (
-                  <li key={o.key}>
+                  <li key={o.key} className={`flex flex-col overflow-hidden rounded-2xl border-2 transition-colors ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"} ${full ? "opacity-45" : ""}`}>
                     <button type="button" role={g.type === "single" ? "radio" : "checkbox"} aria-checked={on} disabled={full} onClick={() => toggle(g, o.key)}
-                      className={`flex h-full w-full ${hasImages ? "flex-col items-stretch gap-1 p-2 text-left" : "items-center justify-between gap-3 px-4 py-3 text-left"} rounded-2xl border-2 transition-colors disabled:opacity-45 ${on ? "border-gold bg-white shadow-sm" : "border-transparent bg-white/70 hover:border-blush"}`}>
+                      className={`flex w-full flex-1 ${hasImages ? "flex-col items-stretch gap-1 p-2 text-left" : "items-center justify-between gap-3 px-4 py-3 text-left"}`}>
                       {hasImages ? (
                         <span className="relative mx-auto block h-11 w-full sm:h-12">
                           {o.image ? <Image src={o.image.url} alt="" fill sizes="96px" className="object-contain" /> : (
@@ -323,6 +331,13 @@ export function ProductForm({ product }: { product: Product }) {
                       </span>
                       {o.price > 0 ? <span className={`mt-auto whitespace-nowrap font-sans text-[12.5px] font-extrabold text-gold-deep sm:text-[13.5px] ${hasImages ? "pl-[24px] max-lg:pl-0 max-xl:pl-0" : ""}`}>+ {formatCOP(o.price)}</span> : null}
                     </button>
+                    {on && g.type === "multiple" ? (
+                      <div className="flex items-center justify-center gap-1 px-2 pb-2" role="group" aria-label={`Cantidad de ${o.name}`}>
+                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full border border-blush bg-white text-chocolate transition-colors hover:border-gold disabled:opacity-40" aria-label={`Quitar una unidad de ${o.name}`} disabled={qtyOf(o.key) <= 1} onClick={() => setQtys((q) => ({ ...q, [o.key]: Math.max(1, qtyOf(o.key) - 1) }))}><Icon name="minus" size={14} strokeWidth={2.6} /></button>
+                        <span className="w-7 text-center font-sans text-[14px] font-extrabold text-chocolate" aria-live="polite">{qtyOf(o.key)}</span>
+                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full border border-blush bg-white text-chocolate transition-colors hover:border-gold disabled:opacity-40" aria-label={`Agregar una unidad de ${o.name}`} disabled={qtyOf(o.key) >= MAX_ADDON_QTY} onClick={() => setQtys((q) => ({ ...q, [o.key]: Math.min(MAX_ADDON_QTY, qtyOf(o.key) + 1) }))}><Icon name="plus" size={14} strokeWidth={2.6} /></button>
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
