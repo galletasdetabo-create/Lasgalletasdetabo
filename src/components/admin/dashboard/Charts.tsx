@@ -18,6 +18,8 @@ export function SalesChart({ data }: { data: Day[] }) {
   const max = niceMax(Math.max(0, ...data.map(val)));
   const ticks = [1, 0.75, 0.5, 0.25, 0].map((f) => Math.round(max * f * 100) / 100);
   const every = Math.max(1, Math.ceil(data.length / 8));
+  // En móvil se muestran menos fechas para que no se encimen.
+  const everyMobile = every * Math.max(1, Math.ceil(Math.min(8, Math.ceil(data.length / every)) / 3));
   const any = data.some((d) => val(d) > 0);
   return (
     <div>
@@ -51,7 +53,7 @@ export function SalesChart({ data }: { data: Day[] }) {
               })}
             </div>
             <div className="mt-1.5 flex gap-[3px] text-[11.5px] text-ink-muted" aria-hidden="true">
-              {data.map((d, i) => <span key={d.day} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center">{i % every === 0 ? dayLabel(d.day) : ""}</span>)}
+              {data.map((d, i) => <span key={d.day} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center">{i % every === 0 ? <span className={i % everyMobile === 0 ? "" : "hidden sm:inline"}>{dayLabel(d.day)}</span> : ""}</span>)}
             </div>
           </div>
         </div>

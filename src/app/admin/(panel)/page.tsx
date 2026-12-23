@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Box, CircleDollarSign, Clock3, Package, Receipt, ShoppingCart, TrendingDown, TrendingUp, Users, type LucideIcon } from "lucide-react";
-import { Badge, Card, EmptyState } from "@/components/admin/ui";
+import { Badge, Card, EmptyState, tableLabels } from "@/components/admin/ui";
 import { PeriodSelect, SalesChart, StatusDonut } from "@/components/admin/dashboard/Charts";
 import { requireStaff } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -27,9 +27,9 @@ function Delta({ value }: { value: number | null }) {
   );
 }
 
-function Kpi({ label, value, icon: Icon, delta, hint, primary }: { label: string; value: string; icon: LucideIcon; delta?: number | null; hint?: string; primary?: boolean }) {
+function Kpi({ label, value, icon: Icon, delta, hint, primary, wide }: { label: string; value: string; icon: LucideIcon; delta?: number | null; hint?: string; primary?: boolean; wide?: boolean }) {
   return (
-    <div className={`rounded-2xl p-4 ring-1 sm:p-5 ${primary ? "col-span-2 xl:col-span-1 " : ""}${primary ? "bg-rose-deep text-white ring-rose-deep shadow-[0_14px_30px_-16px_rgba(109,61,235,0.7)]" : "bg-white ring-line shadow-[0_1px_2px_rgba(23,23,43,0.04),0_8px_24px_-18px_rgba(23,23,43,0.18)]"}`}>
+    <div className={`rounded-2xl p-4 ring-1 sm:p-5 ${primary || wide ? "col-span-2 xl:col-span-1 " : ""}${primary ? "bg-rose-deep text-white ring-rose-deep shadow-[0_14px_30px_-16px_rgba(109,61,235,0.7)]" : "bg-white ring-line shadow-[0_1px_2px_rgba(23,23,43,0.04),0_8px_24px_-18px_rgba(23,23,43,0.18)]"}`}>
       <div className="flex items-center gap-3">
         <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${primary ? "bg-white/20" : "bg-blush text-rose-deep"}`}><Icon size={20} aria-hidden="true" /></span>
         <p className={`text-[13.5px] font-medium sm:text-[14px] ${primary ? "text-white/90" : "text-ink-soft"}`}>{label}</p>
@@ -122,7 +122,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Kpi primary label="Ventas totales" value={formatCOP(sales)} icon={CircleDollarSign} delta={variation(sales, prevSales)} hint={`vs. periodo anterior · pagado ${formatCOP(paid)}`} />
         <Kpi label="Pedidos" value={String(orders.length)} icon={ShoppingCart} delta={variation(orders.length, prevOrders.length)} hint={`${counts.pendientes} pendientes`} />
         <Kpi label="Productos activos" value={String(prodR.count ?? 0)} icon={Package} hint={`${soldR.count ?? 0} agotados`} />
-        <Kpi label="Clientes" value={String(custR.count ?? 0)} icon={Users} delta={variation(custNewR.count ?? 0, custPrevR.count ?? 0)} hint={`${custNewR.count ?? 0} nuevos en el periodo`} />
+        <Kpi wide label="Clientes" value={String(custR.count ?? 0)} icon={Users} delta={variation(custNewR.count ?? 0, custPrevR.count ?? 0)} hint={`${custNewR.count ?? 0} nuevos en el periodo`} />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 xl:grid-cols-4">
         <Kpi label="Pedidos pendientes" value={String(pendingR.count ?? 0)} icon={Clock3} hint="Por atender ahora" />
@@ -131,16 +131,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Kpi label="Conversión de compra" value={conversion} icon={TrendingUp} hint={an ? `${an.sessions} sesiones` : "Disponible en periodos que terminan hoy"} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.55fr_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.55fr_1fr] [&>*]:min-w-0">
         <Card title="Ventas por día"><SalesChart data={series} /></Card>
         <Card title="Estado de pedidos"><StatusDonut items={donut} /></Card>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.55fr_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.55fr_1fr] [&>*]:min-w-0">
         <Card title="Pedidos recientes" actions={<Link href="/admin/pedidos" className="inline-flex items-center gap-1 text-sm font-semibold text-rose-deep hover:underline">Ver todos <ArrowRight size={15} /></Link>}>
           {recent.length ? (
             <div className="-mx-2 overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm">
+              <table className="rtable w-full text-left text-sm md:min-w-[640px]" style={tableLabels(["Pedido", "Cliente", "Total", "Estado", "Pago", "Fecha"])}>
                 <thead className="text-[12px] font-medium text-ink-muted"><tr><th className="px-2 py-2">Pedido</th><th className="px-2 py-2">Cliente</th><th className="px-2 py-2">Total</th><th className="px-2 py-2">Estado</th><th className="px-2 py-2">Pago</th><th className="px-2 py-2">Fecha</th></tr></thead>
                 <tbody className="divide-y divide-line">
                   {recent.map((o) => (

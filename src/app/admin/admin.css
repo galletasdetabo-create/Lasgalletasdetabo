@@ -61,3 +61,22 @@
 .crm .btn:hover { --btn-bg: #5b2fd1; --btn-fg: #fff; --btn-border: #5b2fd1; }
 .crm .btn-outline { --btn-bg: #fff; --btn-fg: #17172b; --btn-border: #e8e8f2; }
 .crm .btn-outline:hover { --btn-bg: #f8f9fc; --btn-fg: #6d3deb; --btn-border: #6d3deb; }
+
+/* Tablas como tarjetas apiladas en móvil: cada celda muestra el nombre de su columna */
+@media (max-width: 767px) {
+  .crm .rtable, .crm .rtable tbody, .crm .rtable tr, .crm .rtable td { display: block; width: 100%; }
+  .crm .rtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .crm .rtable tbody { padding: 4px 0; }
+  .crm .rtable tr { padding: 10px 16px; }
+  .crm .rtable td { display: block; padding: 6px 0 !important; text-align: right; white-space: normal !important; min-width: 0; overflow-wrap: anywhere; }
+  .crm .rtable td::after { content: ""; display: table; clear: both; }
+  .crm .rtable td::before { float: left; max-width: 42%; margin-right: 12px; text-align: left; font-size: 12px; font-weight: 600; color: #73758A; }
+  .crm .rtable td:nth-child(1)::before { content: var(--h1, ""); }
+  .crm .rtable td:nth-child(2)::before { content: var(--h2, ""); }
+  .crm .rtable td:nth-child(3)::before { content: var(--h3, ""); }
+  .crm .rtable td:nth-child(4)::before { content: var(--h4, ""); }
+  .crm .rtable td:nth-child(5)::before { content: var(--h5, ""); }
+  .crm .rtable td:nth-child(6)::before { content: var(--h6, ""); }
+  .crm .rtable td:nth-child(7)::before { content: var(--h7, ""); }
+  .crm .rtable td:nth-child(8)::before { content: var(--h8, ""); }
+}

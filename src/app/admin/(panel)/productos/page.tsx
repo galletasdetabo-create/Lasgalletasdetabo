@@ -37,7 +37,7 @@ export default async function ProductsPage(props: PageProps<"/admin/productos">)
         <button className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gold px-5 text-sm font-semibold text-white">Filtrar</button>
       </form>
       {products.length ? (
-        <Table head={["Producto", "Precio", "Disponibilidad e inventario", "Visible", ""]}>
+        <Table head={["Producto", "Precio", "Disponibilidad e inventario", "Visible", ""]} labels={["Producto", "Precio", "Disponibilidad e inventario", ""]}>
           {products.map((p) => {
             const img = [...p.images].sort((a, b) => a.sort - b.sort)[0]?.media;
             const min = p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : p.price;

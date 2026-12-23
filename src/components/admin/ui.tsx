@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
 export function PageHeader({ title, description, actions, back }: { title: string; description?: string; actions?: ReactNode; back?: { href: string; label: string } }) {
@@ -59,10 +59,17 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
   );
 }
 
-export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
+/** Etiquetas de columna para la vista de tarjetas en móvil (se leen desde CSS con var(--h1)…). */
+export function tableLabels(head: ReactNode[]): CSSProperties {
+  const o: Record<string, string> = {};
+  head.forEach((h, i) => { if (typeof h === "string" && h) o[`--h${i + 1}`] = JSON.stringify(h); });
+  return o as CSSProperties;
+}
+
+export function Table({ head, labels, children }: { head: ReactNode[]; labels?: ReactNode[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
-      <table className="w-full min-w-[640px] text-left text-sm">
+    <div className="rtable-wrap overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
+      <table className="rtable w-full text-left text-sm md:min-w-[640px]" style={tableLabels(labels ?? head)}>
         <thead className="border-b border-line bg-surface-soft text-[12px] font-medium text-ink-muted">
           <tr>{head.map((h, i) => <th key={i} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
         </thead>
