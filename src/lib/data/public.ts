@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/server";
 import { mergeSettings, type SiteSettings } from "@/lib/cms/settings";
 import { toImageRef } from "@/lib/media";
-import type { Category, DeliveryMethod, ImageRef, Media, Product, Section, Variant } from "@/lib/types";
+import type { Addon, Category, DeliveryMethod, ImageRef, Media, Product, Section, Variant } from "@/lib/types";
 
 export const TAGS = {
   settings: "settings",
@@ -103,6 +103,16 @@ async function loadGetDeliveryMethods(): Promise<DeliveryMethod[]> {
   return (data ?? []) as DeliveryMethod[];
 }
 
+/** Catálogo general de adicionales: solo los disponibles, ordenados por categoría. Se muestran en todos los productos. */
+async function loadGetAddons(): Promise<Addon[]> {
+  const [{ data, error }, media] = await Promise.all([
+    createPublicClient().from("addons").select("*").eq("is_active", true).eq("is_archived", false).order("sort").order("created_at"),
+    getMediaIndex(),
+  ]);
+  if (error) throw new Error("No se pudieron cargar los adicionales: " + error.message);
+  return (data ?? []).map((a) => ({ id: a.id, key: a.key, name: a.name, description: a.description, price: a.price, category: a.category, sort: a.sort, image: a.image_id ? media[a.image_id] ?? null : null }));
+}
+
 async function loadGetSections(page: string): Promise<Section[]> {
   const { data, error } = await createPublicClient()
     .from("page_sections")
@@ -119,6 +129,7 @@ const DAY = 86400;
 export const getSettings = unstable_cache(loadGetSettings, ["getSettings"], { tags: [TAGS.settings], revalidate: DAY });
 export const getMediaIndex = unstable_cache(loadGetMediaIndex, ["getMediaIndex"], { tags: [TAGS.media], revalidate: DAY });
 export const getCatalog = unstable_cache(loadGetCatalog, ["getCatalog"], { tags: [TAGS.catalog, TAGS.media], revalidate: DAY });
+export const getAddons = unstable_cache(loadGetAddons, ["getAddons"], { tags: [TAGS.catalog, TAGS.media], revalidate: DAY });
 export const getDeliveryMethods = unstable_cache(loadGetDeliveryMethods, ["getDeliveryMethods"], { tags: [TAGS.catalog], revalidate: DAY });
 export const getSections = unstable_cache(loadGetSections, ["getSections"], { tags: [TAGS.sections], revalidate: DAY });
 

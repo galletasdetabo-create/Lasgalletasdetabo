@@ -1,5 +1,6 @@
 import "server-only";
-import { getCatalog, getDeliveryMethods } from "@/lib/data/public";
+import { getAddons, getCatalog, getDeliveryMethods } from "@/lib/data/public";
+import { MAX_ADDON_QTY } from "@/lib/addons";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { CartItemInput } from "./validation";
 import type { Product } from "@/lib/types";
@@ -46,7 +47,8 @@ export function validateCustomization(product: Product, values: Record<string, s
 
 /** Cotización autoritativa: precios desde la base de datos, nunca desde el navegador. */
 export async function quoteCart(items: CartItemInput[], couponCode: string, deliveryMethodId: string | null): Promise<Quote> {
-  const [{ products }, methods] = await Promise.all([getCatalog(), getDeliveryMethods()]);
+  const [{ products }, methods, globalAddons] = await Promise.all([getCatalog(), getDeliveryMethods(), getAddons()]);
+  const addonByKey = new Map(globalAddons.map((a) => [a.key, a] as const));
   const byId = new Map(products.map((p) => [p.id, p]));
   let subtotal = 0;
   let minDate = 0;
@@ -67,8 +69,8 @@ export async function quoteCart(items: CartItemInput[], couponCode: string, deli
     if (!error) {
       const groups = (p.option_groups ?? []).filter((g) => g.active !== false);
       const all = new Map(groups.flatMap((g) => g.options.filter((o) => o.active !== false).map((o) => [o.key, o] as const)));
-      if (distinct.some((k) => !all.has(k))) error = "Una opción elegida ya no está disponible.";
-      else if (distinct.some((k) => chosen.filter((x) => x === k).length > 10)) error = "Máximo 10 unidades por adicional.";
+      if (distinct.some((k) => !all.has(k) && !addonByKey.has(k))) error = "Un adicional elegido ya no está disponible.";
+      else if (distinct.some((k) => chosen.filter((x) => x === k).length > MAX_ADDON_QTY)) error = `Máximo ${MAX_ADDON_QTY} unidades por adicional.`;
       for (const g of groups) {
         if (error) break;
         const keys = new Set(g.options.map((o) => o.key));
@@ -78,7 +80,7 @@ export async function quoteCart(items: CartItemInput[], couponCode: string, deli
         if (n < min) error = `Elige ${min === 1 ? "una opción" : `al menos ${min} opciones`} en «${g.name}» (${p.name}).`;
         else if (n > max) error = `Elige máximo ${max} en «${g.name}» (${p.name}).`;
       }
-      if (!error) unitPrice += chosen.reduce((t, k) => t + (all.get(k)?.price ?? 0), 0);
+      if (!error) unitPrice += chosen.reduce((t, k) => t + (all.get(k)?.price ?? addonByKey.get(k)?.price ?? 0), 0);
     }
     const lineTotal = unitPrice * it.quantity;
     if (!error) subtotal += lineTotal;

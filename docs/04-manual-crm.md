@@ -29,6 +29,13 @@ También muestra ventas por día, productos más vendidos, el estado de Mercado 
   - inventario, cantidades mínima, máxima y paso, tiempo de preparación y SEO.
 
   Los productos se pueden **duplicar** y **eliminar**. La casilla «Precio de prueba» muestra un aviso al cliente.
+- **Adicionales para tus productos**: catálogo único de complementos (flores, globos, toppings, tarjetas…). Cada adicional se crea **una sola vez** con nombre, descripción opcional, precio por unidad, fotografía y categoría; en cuanto está *Disponible* aparece automáticamente en **todos** los productos (también en los que se creen después). No se asigna producto por producto.
+  - **Activar / Desactivar**: un adicional no disponible deja de ofrecerse en toda la tienda.
+  - **Editar**: el nuevo precio se aplica a compras futuras; los pedidos anteriores conservan nombre, precio y cantidad.
+  - **Archivar adicional**: lo retira de la lista sin perder su historia; se puede restaurar desde «Ver adicionales archivados».
+  - Las categorías (Flores, Globos, Regalos…) solo ordenan la presentación; no limitan en qué productos aparece cada adicional.
+  - En la ficha, cada tarjeta muestra foto, nombre, precio por unidad y un selector **− 0 +** (hasta 10 unidades); con más de una unidad muestra el importe de esa tarjeta. El total = precio base + Σ(precio × cantidad). El servidor recalcula todo antes de crear el pedido y rechaza adicionales desactivados.
+  - En el editor de producto, la sección «Opciones propias de este producto» queda solo para elecciones como sabor o cobertura.
 - **Categorías**: nombre, URL, descripción, imagen, orden, visibilidad y SEO.
 - **Clientes**: se crean con el primer pedido. Cada ficha muestra el historial, el total comprado y notas internas.
 - **Cupones** (solo administrador): porcentaje o valor fijo, vigencia, compra mínima y usos máximos.

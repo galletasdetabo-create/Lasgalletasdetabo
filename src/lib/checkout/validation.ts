@@ -73,6 +73,7 @@ export function orderErrorMessage(raw: string): string {
     case "VARIANT_REQUIRED": return `Elige una opción disponible para «${detail}».`;
     case "INSUFFICIENT_STOCK": return `No hay suficiente inventario de «${detail}».`;
     case "DATE_TOO_SOON": return `La fecha de entrega más cercana posible es ${detail}.`;
+    case "ADDON_UNAVAILABLE": return "Uno de los adicionales ya no está disponible. Quítalo de tu carrito e inténtalo de nuevo.";
     case "COUPON": return raw.slice(7);
     case "CUSTOMIZATION_TOO_LARGE": return "La personalización es demasiado extensa.";
     default: return "No pudimos registrar tu pedido. Intenta de nuevo en unos minutos.";

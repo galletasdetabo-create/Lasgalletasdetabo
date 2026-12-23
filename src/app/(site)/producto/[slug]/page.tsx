@@ -11,7 +11,7 @@ import { ProductTabs } from "@/components/product/ProductTabs";
 import { ProductViewTracker } from "@/components/product/ProductViewTracker";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { BreadcrumbJsonLd, ProductJsonLd } from "@/components/seo/JsonLd";
-import { getCatalog, getProductBySlug, priceFrom } from "@/lib/data/public";
+import { getAddons, getCatalog, getProductBySlug, priceFrom } from "@/lib/data/public";
 import { STOCK_STATUS } from "@/lib/labels";
 import { formatCOP } from "@/lib/format";
 
@@ -57,7 +57,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const { products } = await getCatalog();
+  const [{ products }, addons] = await Promise.all([getCatalog(), getAddons()]);
   const related = products.filter((p) => p.id !== product.id && (p.category_id === product.category_id || p.kind === product.kind)).slice(0, 4);
   const { price, compare, from } = priceFrom(product);
   const includes = (product.includes ?? []).filter((i) => i.visible !== false);
@@ -109,7 +109,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
               </ul>
             ) : null}
 
-            <ProductForm product={product} />
+            <ProductForm product={product} addons={addons} />
 
             {product.tags.length ? <p className="mt-5 text-[13.5px] text-ink-muted">Etiquetas: {product.tags.join(", ")}</p> : null}
           </div>

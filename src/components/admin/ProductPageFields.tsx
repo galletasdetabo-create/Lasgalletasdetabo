@@ -75,7 +75,8 @@ export function ProductPageFields({ value, onChange }: { value: PageDraft; onCha
         </div>
       </Card>
 
-      <Card title="Opciones y adicionales (toppings, sabores, presentaciones…)" actions={<button type="button" className={adminBtnOutline} disabled={groups.length >= 10} onClick={() => onChange({ option_groups: [...groups, { key: `g${rid()}`, name: "Nuevo grupo", description: "", type: "multiple", required: false, min: 0, max: 0, active: true, options: [] }] })}><Icon name="plus" size={15} /> Grupo</button>}>
+      <Card title="Opciones propias de este producto (sabor, cobertura, presentación…)" actions={<button type="button" className={adminBtnOutline} disabled={groups.length >= 10} onClick={() => onChange({ option_groups: [...groups, { key: `g${rid()}`, name: "Nuevo grupo", description: "", type: "multiple", required: false, min: 0, max: 0, active: true, options: [] }] })}><Icon name="plus" size={15} /> Grupo</button>}>
+        <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200"><b>Los adicionales (globos, flores, toppings…) ya no se configuran aquí.</b> Se crean una sola vez en <a className="underline" href="/admin/adicionales">Adicionales para tus productos</a> y aparecen automáticamente en todos los productos. Usa esta sección solo para elecciones propias de este producto.</p>
         <p className="mb-4 text-sm text-ink-muted">Cada grupo es un bloque de la ficha: por ejemplo «Agrega toppings» (selección múltiple, con precio) o «Sabor» (selección única, obligatorio). Cada opción puede tener imagen y precio adicional; el servidor valida mínimos, máximos y recalcula el total. Los textos libres (dedicatoria, dirección…) se crean en «Campos de personalización».</p>
         <div className="space-y-5">
           {groups.map((g, gi) => (

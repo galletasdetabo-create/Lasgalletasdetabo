@@ -14,6 +14,7 @@ const MAIN: NavLink[] = [
   { href: "/admin", label: "Inicio", icon: "home" },
   { href: "/admin/productos", label: "Productos", icon: "box" },
   { href: "/admin/categorias", label: "Categorías", icon: "tag" },
+  { href: "/admin/adicionales", label: "Adicionales", icon: "plus" },
   { href: "/admin/pedidos", label: "Pedidos", icon: "bag" },
   { href: "/admin/cotizaciones", label: "Cotizaciones", icon: "cookie" },
   { href: "/admin/medios", label: "Imágenes y medios", icon: "image" },

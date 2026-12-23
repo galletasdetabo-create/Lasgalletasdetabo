@@ -6,15 +6,13 @@ import { QuantityStepper } from "@/components/shop/QuantityStepper";
 import { cart, type CartDetail } from "@/lib/cart/store";
 import { track } from "@/lib/analytics";
 import { bogotaDate, formatCOP } from "@/lib/format";
-import type { CustomizationField, Product } from "@/lib/types";
+import { MAX_ADDON_QTY, addonLabel, addonsTotal as addonsSum, clampQty, expandKeys, groupByCategory } from "@/lib/addons";
+import type { Addon, CustomizationField, Product } from "@/lib/types";
 
 type Values = Record<string, string>;
 const noopSubscribe = () => () => {};
 
-/** Máximo de unidades de un mismo adicional (el servidor también lo valida). */
-const MAX_ADDON_QTY = 10;
-
-export function ProductForm({ product }: { product: Product }) {
+export function ProductForm({ product, addons = [] }: { product: Product; addons?: Addon[] }) {
   const variants = useMemo(() => product.variants ?? [], [product.variants]);
   const groups = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -47,7 +45,11 @@ export function ProductForm({ product }: { product: Product }) {
   const optGroups = (product.option_groups ?? []).filter((g) => g.active !== false && g.options.some((o) => o.active !== false));
   const chosenOptions = optGroups.flatMap((g) => g.options.filter((o) => picked.includes(o.key)));
   const qtyOf = (key: string) => Math.min(MAX_ADDON_QTY, Math.max(1, qtys[key] ?? 1));
-  const addonsTotal = chosenOptions.reduce((t, o) => t + o.price * qtyOf(o.key), 0);
+  // Adicionales del catálogo general: cantidad 0 por defecto; con «+» se suman unidades y con «−» se restan.
+  const [addonQty, setAddonQty] = useState<Record<string, number>>({});
+  const chosenAddons = addons.filter((a) => clampQty(addonQty[a.key]) > 0);
+  const setAddon = (key: string, n: number) => setAddonQty((q) => ({ ...q, [key]: clampQty(n) }));
+  const addonsTotal = chosenOptions.reduce((t, o) => t + o.price * qtyOf(o.key), 0) + addonsSum(addonQty, addons);
   const unitPrice = baseUnit + addonsTotal;
   const compare = variant ? variant.compare_at_price : product.compare_at_price;
   const soldOut = product.stock_status === "agotado";
@@ -122,6 +124,7 @@ export function ProductForm({ product }: { product: Product }) {
       const names = g.options.filter((o) => picked.includes(o.key)).map((o) => (g.type === "multiple" && qtyOf(o.key) > 1 ? `${o.name} ×${qtyOf(o.key)}` : o.name));
       if (names.length) details.push({ key: `grupo_${g.key}`, label: g.name, value: names.join(", ") });
     }
+    if (chosenAddons.length) details.push({ key: "adicionales", label: "Adicionales", value: chosenAddons.map((a) => addonLabel(a.name, clampQty(addonQty[a.key]))).join(", ") });
     if (extra.trim()) {
       customization.adicional = extra.trim().slice(0, 600);
       details.push({ key: "adicional", label: "Adicional / cotizar aparte", value: extra.trim().slice(0, 600) });
@@ -142,7 +145,7 @@ export function ProductForm({ product }: { product: Product }) {
       quantityStep: product.quantity_step,
       quantityLabel: product.quantity_label,
       customization,
-      addons: chosen.flatMap((a) => Array<string>(qtyOf(a.key)).fill(a.key)),
+      addons: [...chosen.flatMap((a) => Array<string>(qtyOf(a.key)).fill(a.key)), ...expandKeys(addonQty, addons)],
       details,
       referenceImagePath: upload?.path ?? null,
       referenceImageName: upload?.name ?? null,
@@ -346,6 +349,45 @@ export function ProductForm({ product }: { product: Product }) {
           </section>
         );
       })}
+
+      {addons.length ? (
+        <section className="rounded-[20px] border border-blush bg-blush/35 p-3 sm:p-3.5" aria-label="Adicionales">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gold text-gold"><Icon name="plus" size={15} strokeWidth={2.4} /></span> Adicionales</p>
+            <span className="rounded-full bg-white/80 px-3 py-1 font-sans text-[12.5px] font-semibold text-gold-deep">Opcionales · elige la cantidad con + y −</span>
+          </div>
+          {groupByCategory(addons).map((g) => (
+            <div key={g.category} className="mt-3">
+              {groupByCategory(addons).length > 1 ? <p className="mb-1.5 font-sans text-[12.5px] font-bold uppercase tracking-[0.12em] text-chocolate/60">{g.category}</p> : null}
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {g.items.map((a) => {
+                  const n = clampQty(addonQty[a.key]);
+                  return (
+                    <li key={a.key} className={`flex flex-col overflow-hidden rounded-2xl border-2 bg-white transition-colors ${n > 0 ? "border-gold shadow-sm" : "border-transparent"}`}>
+                      <div className="flex flex-1 flex-col items-center gap-1 p-2 text-center">
+                        <span className="relative block h-12 w-full">
+                          {a.image ? <Image src={a.image.url} alt="" fill sizes="96px" className="object-contain" /> : (
+                            <span className="mx-auto flex h-full w-12 items-center justify-center rounded-full bg-gradient-to-br from-blush to-[#f9c9a5] font-serif text-[20px] font-bold text-gold-deep" aria-hidden="true">{a.name.trim().charAt(0).toUpperCase() || "+"}</span>
+                          )}
+                        </span>
+                        <span className="font-sans text-[13px] font-semibold leading-tight text-chocolate">{a.name}</span>
+                        {a.description ? <span className="text-[11.5px] leading-tight text-ink-muted">{a.description}</span> : null}
+                        <span className="mt-auto whitespace-nowrap font-sans text-[13px] font-extrabold text-gold-deep">{formatCOP(a.price)} <span className="font-semibold text-chocolate/60">c/u</span></span>
+                      </div>
+                      <div className="flex items-center justify-center gap-1 px-2 pb-2" role="group" aria-label={`Cantidad de ${a.name}`}>
+                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full border border-blush bg-white text-chocolate transition-colors hover:border-gold disabled:opacity-40" aria-label={`Quitar una unidad de ${a.name}`} disabled={n <= 0} onClick={() => setAddon(a.key, n - 1)}><Icon name="minus" size={14} strokeWidth={2.6} /></button>
+                        <span className="w-7 text-center font-sans text-[14px] font-extrabold text-chocolate" aria-live="polite">{n}</span>
+                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full border border-blush bg-white text-chocolate transition-colors hover:border-gold disabled:opacity-40" aria-label={`Agregar una unidad de ${a.name}`} disabled={n >= MAX_ADDON_QTY} onClick={() => setAddon(a.key, n + 1)}><Icon name="plus" size={14} strokeWidth={2.6} /></button>
+                      </div>
+                      {n > 0 ? <p className="bg-gold/10 px-2 py-1 text-center font-sans text-[12.5px] font-bold text-gold-deep">{n} × {formatCOP(a.price)} = {formatCOP(a.price * n)}</p> : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ) : null}
 
       {Object.keys(errors).some((k) => errors[k]) ? (
         <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800" role="alert">

@@ -77,6 +77,10 @@ export interface Variant {
   sort: number;
 }
 
+/** Adicional del catálogo general: aparece automáticamente en todos los productos. */
+export interface Addon { id: string; key: string; name: string; description: string; price: number; category: string; sort: number; image: ImageRef | null }
+export interface AddonRow extends Omit<Addon, "image"> { image_id: string | null; is_active: boolean; is_archived: boolean; created_at: string }
+
 export interface ProductHighlight { icon: string; text: string }
 export interface ProductInclude { icon: string; label: string; image_id?: string | null; visible?: boolean; image?: ImageRef | null }
 export interface ProductOption { key: string; name: string; price: number; image_id: string | null; active?: boolean; image?: ImageRef | null }
