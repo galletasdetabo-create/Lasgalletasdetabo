@@ -31,20 +31,20 @@ export default async function OrdersPage(props: PageProps<"/admin/pedidos">) {
           <option value="">Todos los estados</option>
           {ORDER_STATUS_FLOW.map((s) => <option key={s} value={s}>{ORDER_STATUS[s].label}</option>)}
         </select>
-        <button className="inline-flex min-h-11 items-center justify-center rounded-full bg-chocolate px-6 text-sm font-semibold text-white">Filtrar</button>
+        <button className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gold px-5 text-sm font-semibold text-white">Filtrar</button>
       </form>
       {orders.length ? (
         <>
           <Table head={["Pedido", "Cliente", "Total", "Estado", "Pago", "Entrega", "Creado"]}>
             {orders.map((o) => (
-              <tr key={o.id} className="hover:bg-cream/40">
-                <td className="px-4 py-3"><Link href={`/admin/pedidos/${o.id}`} className="font-semibold text-rose-deep hover:underline">{o.number}</Link></td>
+              <tr key={o.id} className="hover:bg-surface-soft">
+                <td className="whitespace-nowrap px-4 py-3"><Link href={`/admin/pedidos/${o.id}`} className="font-semibold text-rose-deep hover:underline">{o.number}</Link></td>
                 <td className="px-4 py-3"><p>{o.customer_name}</p><p className="text-xs text-ink-muted">{o.customer_email}</p></td>
-                <td className="px-4 py-3 font-medium">{formatCOP(o.total)}</td>
+                <td className="whitespace-nowrap px-4 py-3 font-medium">{formatCOP(o.total)}</td>
                 <td className="px-4 py-3"><Badge tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</Badge></td>
                 <td className="px-4 py-3"><Badge tone={PAYMENT_STATUS[o.payment_status].tone}>{PAYMENT_STATUS[o.payment_status].label}</Badge><p className="mt-1 text-xs text-ink-muted">{PAYMENT_METHOD[o.payment_method]}</p></td>
-                <td className="px-4 py-3 text-ink-soft">{formatDate(o.desired_date)}</td>
-                <td className="px-4 py-3 text-ink-muted">{formatDateTime(o.created_at)}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-ink-soft">{formatDate(o.desired_date)}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-ink-muted">{formatDateTime(o.created_at)}</td>
               </tr>
             ))}
           </Table>
@@ -52,8 +52,8 @@ export default async function OrdersPage(props: PageProps<"/admin/pedidos">) {
             <nav className="mt-5 flex items-center justify-between text-sm" aria-label="Paginación">
               <span className="text-ink-muted">Página {page} de {pages} · {count} pedidos</span>
               <div className="flex gap-2">
-                {page > 1 ? <Link href={qs({ pagina: String(page - 1) })} className="rounded-full border border-line px-4 py-2 hover:border-rose-deep">Anterior</Link> : null}
-                {page < pages ? <Link href={qs({ pagina: String(page + 1) })} className="rounded-full border border-line px-4 py-2 hover:border-rose-deep">Siguiente</Link> : null}
+                {page > 1 ? <Link href={qs({ pagina: String(page - 1) })} className="rounded-xl border border-line bg-white px-4 py-2 hover:border-rose-deep">Anterior</Link> : null}
+                {page < pages ? <Link href={qs({ pagina: String(page + 1) })} className="rounded-xl border border-line bg-white px-4 py-2 hover:border-rose-deep">Siguiente</Link> : null}
               </div>
             </nav>
           ) : null}

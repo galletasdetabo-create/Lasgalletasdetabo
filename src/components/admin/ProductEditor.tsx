@@ -137,7 +137,7 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
           <p className="mb-4 text-sm text-ink-muted">Cada variante tiene su propio precio. Escribe sus opciones como <code className="rounded bg-mist px-1">Sabor: Arequipe; Presentación: Caja x6</code> para mostrar selectores separados. Sin variantes se usa el precio base.</p>
           <div className="space-y-3">
             {variants.map((v, i) => (
-              <div key={v.id ?? `n${i}`} className="grid gap-3 rounded-xl bg-[#fcfbfa] p-3 ring-1 ring-line sm:grid-cols-[1.2fr_1.4fr_110px_110px_auto]">
+              <div key={v.id ?? `n${i}`} className="grid gap-3 rounded-xl bg-surface-soft p-3 ring-1 ring-line sm:grid-cols-[1.2fr_1.4fr_110px_110px_auto]">
                 <input aria-label="Nombre de la variante" className="field" placeholder="Nombre (ej. Caja x6)" value={v.name} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
                 <input aria-label="Opciones" className="field" placeholder="Tamaño: Grande" value={v.optionsText} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, optionsText: e.target.value } : x)))} />
                 <NumberInput aria-label="Precio" min={0} className="field" placeholder="Precio" value={v.price} onChange={(e) => setVariants((a) => a.map((x, j) => (j === i ? { ...x, price: num(e.target.value) } : x)))} />
@@ -157,7 +157,7 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
             {fields.map((f, i) => {
               const upd = (patch: Partial<CustomizationField>) => setFields((a) => a.map((x, j) => (j === i ? { ...x, ...patch } : x)));
               return (
-                <div key={i} className="rounded-xl bg-[#fcfbfa] p-3 ring-1 ring-line">
+                <div key={i} className="rounded-xl bg-surface-soft p-3 ring-1 ring-line">
                   <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_160px_auto]">
                     <input aria-label="Etiqueta" className="field" value={f.label} onChange={(e) => upd({ label: e.target.value })} placeholder="Etiqueta visible" />
                     <input aria-label="Clave interna" className="field font-mono text-sm" value={f.key} onChange={(e) => upd({ key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40) })} />
@@ -197,7 +197,7 @@ export function ProductEditor({ product, categories, imageIds }: { product: Part
         </Card>
       </div>
 
-      <div className="flex flex-col gap-6 xl:sticky xl:top-6 xl:self-start">
+      <div className="flex flex-col gap-6 xl:sticky xl:top-[88px] xl:self-start">
         {/* En móvil, Publicación (Guardar) va al final: se guarda cuando ya se revisó todo. */}
         <div className="order-last xl:order-first">
         <Card title="Publicación">

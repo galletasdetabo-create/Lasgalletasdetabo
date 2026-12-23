@@ -34,7 +34,7 @@ export default async function ProductsPage(props: PageProps<"/admin/productos">)
           {(cats ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="muestra" value="1" defaultChecked={sample} className="accent-[var(--brand-chocolate)]" /> Solo datos de prueba</label>
-        <button className="inline-flex min-h-11 items-center justify-center rounded-full bg-chocolate px-6 text-sm font-semibold text-white">Filtrar</button>
+        <button className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gold px-5 text-sm font-semibold text-white">Filtrar</button>
       </form>
       {products.length ? (
         <Table head={["Producto", "Precio", "Disponibilidad e inventario", "Visible", ""]}>

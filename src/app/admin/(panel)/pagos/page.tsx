@@ -44,7 +44,7 @@ export default async function PaymentsPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-5 rounded-xl bg-[#fcfbfa] p-4 text-sm ring-1 ring-line">
+          <div className="mt-5 rounded-xl bg-surface-soft p-4 text-sm ring-1 ring-line">
             <p className="font-semibold">URL de notificaciones (Webhooks, tópico «Order»)</p>
             <code className="mt-1 block break-all font-mono text-xs">{SITE_URL}/api/webhooks/mercadopago</code>
             <p className="mt-2 text-xs text-ink-muted">Regístrala en Mercado Pago › Tus integraciones › Webhooks, en modo pruebas y en modo productivo. Debe ser una URL pública con HTTPS.</p>

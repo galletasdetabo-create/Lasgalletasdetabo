@@ -24,10 +24,10 @@ export default async function SettingsPage(props: PageProps<"/admin/ajustes">) {
       <PageHeader title="Información y ajustes" description="Datos comerciales y textos del sitio. Los campos vacíos no se muestran al público." />
       <nav className="mb-6 flex gap-2 overflow-x-auto pb-1" aria-label="Secciones de ajustes">
         {TABS.map(([k, label]) => (
-          <Link key={k} href={`/admin/ajustes?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm ${tab === k ? "bg-chocolate text-white" : "bg-white ring-1 ring-line hover:bg-cream"}`}>{label}</Link>
+          <Link key={k} href={`/admin/ajustes?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm ${tab === k ? "bg-blush font-semibold text-rose-deep" : "bg-white ring-1 ring-line hover:bg-surface-mist"}`}>{label}</Link>
         ))}
       </nav>
-      <Card><SettingsTabs tab={tab} settings={settings} isAdmin={user.role === "admin"} /></Card>
+      <Card><SettingsTabs key={tab} tab={tab} settings={settings} isAdmin={user.role === "admin"} /></Card>
     </>
   );
 }

@@ -42,7 +42,7 @@ export function SectionsEditor({ page, publicPath, initial }: { page: string; pu
 
   return (
     <div>
-      <div className="sticky top-14 z-20 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-line bg-[#faf8f7]/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-4 lg:top-2">
+      <div className="sticky top-[68px] z-10 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-line bg-cream/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-4 lg:top-2">
         {drafts ? <Badge tone="bg-amber-50 text-amber-800 ring-amber-200">Cambios sin publicar</Badge> : <Badge tone="bg-emerald-50 text-emerald-800 ring-emerald-200">Todo publicado</Badge>}
         <div className="ml-auto flex flex-wrap gap-2">
           <a href={`/admin/vista-previa/${page}`} target="_blank" className={adminBtnOutline}><Icon name="eye" size={16} /> Vista previa</a>
@@ -193,7 +193,7 @@ function FieldsEditor({ fields, value, onChange }: { fields: FieldDef[]; value: 
 function ListEditor({ def, items, onChange }: { def: FieldDef; items: Record<string, unknown>[]; onChange: (items: Record<string, unknown>[]) => void }) {
   const max = def.maxItems ?? 20;
   return (
-    <fieldset className="rounded-xl bg-[#fcfbfa] p-4 ring-1 ring-line">
+    <fieldset className="rounded-xl bg-surface-soft p-4 ring-1 ring-line">
       <legend className="px-1 text-sm font-semibold">{def.label} <span className="font-normal text-ink-muted">({items.length}/{max})</span></legend>
       <div className="space-y-3">
         {items.map((item, i) => (

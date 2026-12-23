@@ -25,9 +25,9 @@ export function MediaLibrary({ initialFolder }: { initialFolder: string }) {
     <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
       <div>
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setFolder("")} className={`rounded-full px-4 py-2 text-sm ${!folder ? "bg-chocolate text-white" : "bg-white ring-1 ring-line"}`}>Todas ({items?.length ?? 0})</button>
+          <button type="button" onClick={() => setFolder("")} className={`rounded-xl px-4 py-2 text-sm ${!folder ? "bg-blush font-semibold text-rose-deep" : "bg-white ring-1 ring-line"}`}>Todas ({items?.length ?? 0})</button>
           {folders.map((f) => (
-            <button key={f} type="button" onClick={() => setFolder(f)} className={`rounded-full px-4 py-2 text-sm ${folder === f ? "bg-chocolate text-white" : "bg-white ring-1 ring-line"}`}>{f}</button>
+            <button key={f} type="button" onClick={() => setFolder(f)} className={`rounded-xl px-4 py-2 text-sm ${folder === f ? "bg-blush font-semibold text-rose-deep" : "bg-white ring-1 ring-line"}`}>{f}</button>
           ))}
           <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} className="accent-[var(--brand-chocolate)]" /> Solo fotos de stock</label>
         </div>
@@ -74,7 +74,7 @@ export function MediaLibrary({ initialFolder }: { initialFolder: string }) {
           ))}
         </div>
       </div>
-      <aside className="xl:sticky xl:top-6 xl:self-start">
+      <aside className="xl:sticky xl:top-[88px] xl:self-start">
         {selected ? <MediaDetail key={selected.id} m={selected} onDone={async (text, ok = true) => { setMsg({ ok, text }); await reload(); if (ok && text.includes("eliminada")) setSelected(null); }} /> : <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-ink-muted">Selecciona una imagen para ver sus detalles.</div>}
       </aside>
     </div>

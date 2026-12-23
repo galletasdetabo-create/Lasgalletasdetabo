@@ -17,7 +17,7 @@ export default async function CustomersPage(props: PageProps<"/admin/clientes">)
   return (
     <>
       <PageHeader title="Clientes" description="Personas que han hecho pedidos. Se crean automáticamente con el primer pedido." />
-      <form className="mb-5 flex gap-3"><input name="q" defaultValue={q} placeholder="Buscar por nombre, correo o teléfono" className="field !min-h-11 max-w-sm" aria-label="Buscar clientes" /><button className="rounded-full bg-chocolate px-6 text-sm font-semibold text-white">Buscar</button></form>
+      <form className="mb-5 flex gap-3"><input name="q" defaultValue={q} placeholder="Buscar por nombre, correo o teléfono" className="field !min-h-11 max-w-sm" aria-label="Buscar clientes" /><button className="rounded-xl bg-gold px-5 text-sm font-semibold text-white hover:bg-gold-deep">Buscar</button></form>
       {rows.length ? (
         <Table head={["Cliente", "Teléfono", "Pedidos", "Total comprado", "Último pedido"]}>
           {rows.map((c) => {

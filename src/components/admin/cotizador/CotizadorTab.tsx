@@ -161,7 +161,7 @@ export function CotizadorTab({ recipes, ingredients, settings }: { recipes: Reci
         </div>
       </Card>
 
-      <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div className="space-y-4 lg:sticky lg:top-[88px] lg:self-start">
         <Card title="Resumen">
           {recipe ? (
             <div className="space-y-4">

@@ -80,7 +80,7 @@ export function ProductPageFields({ value, onChange }: { value: PageDraft; onCha
         <p className="mb-4 text-sm text-ink-muted">Cada grupo es un bloque de la ficha: por ejemplo «Agrega toppings» (selección múltiple, con precio) o «Sabor» (selección única, obligatorio). Cada opción puede tener imagen y precio adicional; el servidor valida mínimos, máximos y recalcula el total. Los textos libres (dedicatoria, dirección…) se crean en «Campos de personalización».</p>
         <div className="space-y-5">
           {groups.map((g, gi) => (
-            <div key={g.key} className="rounded-2xl bg-[#fcfbfa] p-3 ring-1 ring-line">
+            <div key={g.key} className="rounded-2xl bg-surface-soft p-3 ring-1 ring-line">
               <div className="grid gap-2 sm:grid-cols-[1.3fr_150px_auto]">
                 <input aria-label="Nombre del grupo" className="field" maxLength={60} value={g.name} placeholder="Nombre del grupo" onChange={(e) => setGroup(gi, { name: e.target.value })} />
                 <select aria-label="Tipo de selección" className="field" value={g.type} onChange={(e) => setGroup(gi, { type: e.target.value as "single" | "multiple" })}>

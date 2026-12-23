@@ -1,0 +1,63 @@
+/* =========================================================
+   CRM — identidad visual propia (violeta, Inter, minimalista).
+   Todo está acotado a `.crm`: son variables y reglas que solo existen dentro del panel
+   administrativo, de modo que la tienda pública no cambia en nada.
+   ========================================================= */
+.crm {
+  --brand-cream: #f8f9fc;       /* fondo general */
+  --surface: #ffffff;           /* tarjetas */
+  --surface-soft: #f8f9fc;
+  --surface-mist: #f1f0f9;      /* marcadores de imagen y filas suaves */
+  --brand-blush: #eee8ff;       /* seleccionado / fondo violeta claro */
+  --brand-rose: #8b5cf6;        /* violeta secundario */
+  --brand-rose-deep: #6d3deb;   /* violeta principal (enlaces, acentos) */
+  --brand-gold: #6d3deb;        /* botones principales */
+  --brand-chocolate: #17172b;   /* texto fuerte / hover de botones */
+  --gold-ink: #5b2fd1;
+  --gold-deep: #5b2fd1;
+  --line: #e8e8f2;
+  --ink: #17172b;
+  --ink-soft: #3f4057;
+  --ink-muted: #73758a;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-inter), system-ui, sans-serif;
+
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--brand-cream);
+  -webkit-font-smoothing: antialiased;
+}
+.crm h1, .crm h2, .crm h3, .crm h4 { font-family: var(--font-sans); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+.crm :focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+.crm ::selection { background: #eee8ff; color: #17172b; }
+
+/* Formularios: campos limpios y legibles (sin la cursiva de la tienda) */
+.crm .field-label { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink-soft); margin-bottom: 0.35rem; }
+.crm .field {
+  min-height: 42px; padding: 0.55rem 0.85rem;
+  font-family: var(--font-sans); font-style: normal; font-size: 14px; line-height: 1.4;
+  border: 1px solid var(--line); border-radius: 10px; background-color: #fff; color: var(--ink);
+}
+.crm .field::placeholder { color: #a0a2b5; }
+.crm .field:hover { border-color: #d4d2e8; }
+.crm .field:focus { border-color: #6d3deb; box-shadow: 0 0 0 3px rgba(109, 61, 235, 0.14); }
+.crm textarea.field { min-height: 90px; }
+.crm select.field { background-position: calc(100% - 18px) 18px, calc(100% - 13px) 18px; padding-right: 2rem; }
+.crm .field-error { font-size: 12.5px; color: #c2413a; margin-top: 0.3rem; }
+.crm input[type="checkbox"], .crm input[type="radio"] { accent-color: #6d3deb; }
+
+/* Barras de desplazamiento discretas en el menú y las tablas */
+.crm .crm-scroll { scrollbar-width: thin; scrollbar-color: #d9d6ee transparent; }
+
+/* Botones heredados de la tienda (.btn) dentro del CRM: mismo aspecto que los demás botones del panel */
+.crm .btn {
+  --btn-bg: #6d3deb; --btn-fg: #fff; --btn-border: #6d3deb;
+  min-height: 42px; padding: 0.55rem 1.25rem;
+  font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.4;
+  border-radius: 12px;
+}
+.crm .btn:hover { --btn-bg: #5b2fd1; --btn-fg: #fff; --btn-border: #5b2fd1; }
+.crm .btn-outline { --btn-bg: #fff; --btn-fg: #17172b; --btn-border: #e8e8f2; }
+.crm .btn-outline:hover { --btn-bg: #f8f9fc; --btn-fg: #6d3deb; --btn-border: #6d3deb; }

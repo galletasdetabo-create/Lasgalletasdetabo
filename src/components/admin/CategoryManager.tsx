@@ -63,6 +63,7 @@ function CategoryForm({ initial, id, onDone }: { initial: typeof empty; id?: str
           router.refresh();
         })}>Guardar</button>
         {id ? <button type="button" className="text-sm text-rose-700 underline" disabled={pending} onClick={() => start(async () => {
+          if (!confirm("¿Eliminar esta categoría? Esta acción no se puede deshacer.")) return;
           const r = await deleteCategoryAction(id);
           if (!r.ok) return setErr(r.error ?? "Error");
           router.refresh();

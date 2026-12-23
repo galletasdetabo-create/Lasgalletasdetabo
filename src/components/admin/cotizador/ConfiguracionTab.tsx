@@ -53,7 +53,7 @@ export function ConfiguracionTab({ settings }: { settings: CotizadorSettings }) 
         </SettingsForm>
       </div>
 
-      <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div className="space-y-4 lg:sticky lg:top-[88px] lg:self-start">
         <div className="rounded-3xl bg-cream/70 p-5 ring-1 ring-line">
           <h3 className="font-serif text-lg">Fórmulas del cotizador</h3>
           <ul className="mt-3 space-y-2 text-sm text-ink-soft">

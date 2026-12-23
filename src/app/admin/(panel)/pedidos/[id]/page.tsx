@@ -39,7 +39,7 @@ export default async function OrderDetailPage(props: PageProps<"/admin/pedidos/[
         back={{ href: "/admin/pedidos", label: "Pedidos" }}
         title={`Pedido ${order.number}`}
         description={`Creado el ${formatDateTime(order.created_at)}`}
-        actions={<a href={`${SITE_URL}/pedido/${order.public_token}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full border border-line bg-white px-5 text-sm font-semibold hover:border-rose-deep">Ver como cliente</a>}
+        actions={<a href={`${SITE_URL}/pedido/${order.public_token}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-xl border border-line bg-white px-5 text-sm font-semibold hover:border-rose-deep">Ver como cliente</a>}
       />
       <div className="mb-6 flex flex-wrap gap-2">
         <Badge tone={ORDER_STATUS[order.status].tone}>{ORDER_STATUS[order.status].label}</Badge>
