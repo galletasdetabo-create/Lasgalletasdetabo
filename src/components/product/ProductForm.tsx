@@ -354,7 +354,6 @@ export function ProductForm({ product, addons = [] }: { product: Product; addons
         <section className="rounded-[20px] border border-blush bg-blush/35 p-3 sm:p-3.5" aria-label="Adicionales">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2.5 font-sans text-[17px] font-extrabold text-chocolate"><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gold text-gold"><Icon name="plus" size={15} strokeWidth={2.4} /></span> Adicionales</p>
-            <span className="rounded-full bg-white/80 px-3 py-1 font-sans text-[12.5px] font-semibold text-gold-deep">Opcionales · elige la cantidad con + y −</span>
           </div>
           {groupByCategory(addons).map((g) => (
             <div key={g.category} className="mt-3">
